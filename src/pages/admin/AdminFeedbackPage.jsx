@@ -80,11 +80,11 @@ export function AdminFeedbackPage() {
         <CardContent className="cf-chart-box" style={{ height: 240 }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={summary.deptChart}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#fed7aa" />
               <XAxis dataKey="department" tick={{ fontSize: 11 }} />
               <YAxis domain={[0, 5]} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="avgRating" name="Avg Rating (out of 5)" fill="#1d3557" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="avgRating" name="Avg Rating (out of 5)" fill="#c2410c" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>

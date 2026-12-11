@@ -28,7 +28,7 @@ export function MediaGallery({ media = [] }) {
       <div className="cf-grid-3">
         {media.map((item) => (
           <div key={item.id} className="cf-card cf-card-soft" style={{ overflow: 'hidden' }}>
-            <div style={{ position: 'relative', height: 170, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0f172a12' }}>
+            <div style={{ position: 'relative', height: 170, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#7c2d1212' }}>
               {item.file_type === 'image' && item.signedUrl ? (
                 <img src={item.signedUrl} alt={item.caption || 'Media'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : item.file_type === 'video' && item.signedUrl ? (
@@ -44,7 +44,7 @@ export function MediaGallery({ media = [] }) {
                 <button
                   type="button"
                   onClick={() => setPreview(item)}
-                  style={{ position: 'absolute', right: 8, top: 8, background: 'rgba(15, 23, 42, 0.72)', color: '#fff', border: 'none', borderRadius: 6, padding: 6, cursor: 'pointer' }}
+                  style={{ position: 'absolute', right: 8, top: 8, background: 'rgba(60, 29, 11, 0.82)', color: '#fff', border: 'none', borderRadius: 6, padding: 6, cursor: 'pointer' }}
                   title="Preview full size"
                 >
                   <Maximize2 size={14} />

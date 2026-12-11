@@ -112,7 +112,7 @@ export function ProfilePage() {
               {avatarUrl ? (
                 <img src={avatarUrl} alt={profile?.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
-                <User size={36} color="#94a3b8" />
+                <User size={36} color="#c4a484" />
               )}
             </div>
             <h3 style={{ margin: '12px 0 2px' }}>{profile?.full_name}</h3>

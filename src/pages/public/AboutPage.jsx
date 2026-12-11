@@ -36,7 +36,7 @@ export function AboutPage() {
               <Globe size={20} color="#e09f7d" />
               Open-Standards Architecture
             </h2>
-            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#cbd5e1' }}>
+            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#fff1e6' }}>
               Powered by Node.js, Express, MongoDB GridFS, JWT security, and OpenStreetMap.
             </p>
           </div>

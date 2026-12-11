@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import L from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 
-const createPinIcon = (color = '#b44323') =>
+const createPinIcon = (color = '#ea580c') =>
   L.divIcon({
     className: 'civicfix-map-pin',
     html: `<div style="width:28px;height:28px;border-radius:9999px 9999px 9999px 0;background:${color};transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;border-radius:9999px;background:#fff;transform:rotate(45deg);"></div></div>`,
@@ -47,8 +47,8 @@ export function LeafletMap({
   const getPinColor = (status) => {
     if (status === 'Resolved' || status === 'Closed') return '#216e4e';
     if (status === 'Rejected' || status === 'Reopened') return '#a4262c';
-    if (status === 'Ongoing' || status === 'Resolution Submitted') return '#b44323';
-    return '#1d3557';
+    if (status === 'Ongoing' || status === 'Resolution Submitted') return '#ea580c';
+    return '#7c2d12';
   };
 
   return (
@@ -69,15 +69,15 @@ export function LeafletMap({
           >
             <Popup>
               <div style={{ minWidth: 160, fontSize: 12 }}>
-                {marker.code && <p style={{ fontWeight: 700, color: '#1d3557', margin: '0 0 2px' }}>{marker.code}</p>}
+                {marker.code && <p style={{ fontWeight: 700, color: '#7c2d12', margin: '0 0 2px' }}>{marker.code}</p>}
                 <p style={{ fontWeight: 600, margin: '0 0 2px' }}>{marker.title}</p>
-                {marker.locationName && <p style={{ color: '#555c66', margin: '0 0 2px' }}>{marker.locationName}</p>}
-                {marker.status && <p style={{ color: '#b44323', fontWeight: 600, margin: '0 0 4px' }}>Status: {marker.status}</p>}
+                {marker.locationName && <p style={{ color: '#6b5b52', margin: '0 0 2px' }}>{marker.locationName}</p>}
+                {marker.status && <p style={{ color: '#ea580c', fontWeight: 600, margin: '0 0 4px' }}>Status: {marker.status}</p>}
                 {marker.onSelect && (
                   <button
                     type="button"
                     onClick={() => marker.onSelect(marker.id)}
-                    style={{ background: 'none', border: 'none', padding: 0, color: '#1d3557', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
+                    style={{ background: 'none', border: 'none', padding: 0, color: '#7c2d12', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
                   >
                     Open Details
                   </button>

@@ -38,7 +38,7 @@ import { ErrorBanner, LoadingState, StatCard } from '@/components/common/StateBl
 import { LeafletMap } from '@/components/common/LeafletMap';
 import { OverdueBadge, PriorityBadge } from '@/components/common/StatusBadge';
 
-const CHART_COLORS = ['#1d3557', '#b44323', '#216e4e', '#9a6700', '#4a6fa5', '#7c4d3a', '#3d6b5e', '#6d597a', '#a4262c', '#555c66'];
+const CHART_COLORS = ['#c2410c', '#ea580c', '#216e4e', '#9a6700', '#f59e0b', '#7c4d3a', '#3d6b5e', '#9333ea', '#a4262c', '#6b5b52'];
 
 function getStartDate(preset, customStart) {
   const now = new Date();
@@ -287,12 +287,12 @@ export function AdminDashboardPage() {
           <CardContent className="cf-chart-box">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dailyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#fed7aa" />
                 <XAxis dataKey="day" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="submitted" name="Submitted" fill="#1d3557" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="submitted" name="Submitted" fill="#c2410c" radius={[2, 2, 0, 0]} />
                 <Bar dataKey="resolved" name="Resolved" fill="#216e4e" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -308,12 +308,12 @@ export function AdminDashboardPage() {
             <CardContent className="cf-chart-box">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={weeklyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#fed7aa" />
                   <XAxis dataKey="week" tick={{ fontSize: 11 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Legend />
-                  <Line type="monotone" dataKey="submitted" name="Submitted" stroke="#1d3557" strokeWidth={2.5} />
+                  <Line type="monotone" dataKey="submitted" name="Submitted" stroke="#c2410c" strokeWidth={2.5} />
                   <Line type="monotone" dataKey="resolved" name="Resolved" stroke="#216e4e" strokeWidth={2.5} />
                 </LineChart>
               </ResponsiveContainer>
@@ -330,12 +330,12 @@ export function AdminDashboardPage() {
             <CardContent className="cf-chart-box">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#fed7aa" />
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="submitted" name="Submitted" fill="#1d3557" />
+                  <Bar dataKey="submitted" name="Submitted" fill="#c2410c" />
                   <Bar dataKey="resolved" name="Resolved" fill="#216e4e" />
                   <Bar dataKey="rate" name="Resolution Rate (%)" fill="#b44323" />
                 </BarChart>
@@ -352,11 +352,11 @@ export function AdminDashboardPage() {
           <CardContent className="cf-chart-box">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryData} layout="vertical" margin={{ left: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#fed7aa" />
                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
                 <YAxis dataKey="category" type="category" width={105} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="count" name="Complaints" fill="#1d3557" radius={[0, 2, 2, 0]} />
+                <Bar dataKey="count" name="Complaints" fill="#c2410c" radius={[0, 2, 2, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -388,12 +388,12 @@ export function AdminDashboardPage() {
           <CardContent className="cf-chart-box">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={departmentData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#fed7aa" />
                 <XAxis dataKey="department" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="assigned" name="Assigned" fill="#1d3557" />
+                <Bar dataKey="assigned" name="Assigned" fill="#c2410c" />
                 <Bar dataKey="completed" name="Completed" fill="#216e4e" />
                 <Bar dataKey="pending" name="Pending" fill="#9a6700" />
               </BarChart>
