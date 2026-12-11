@@ -74,7 +74,7 @@ export function NotificationsPage() {
       ) : (
         <div className="cf-stack-sm">
           {visible.map((n) => (
-            <Card key={n.id} style={!n.is_read ? { borderColor: '#5eead4', background: '#f0fdfa55' } : undefined}>
+            <Card key={n.id} style={!n.is_read ? { borderLeft: '4px solid var(--cf-accent)', background: 'var(--cf-surface-soft)' } : undefined}>
               <CardContent className="cf-between">
                 <div>
                   <div className="cf-flex">

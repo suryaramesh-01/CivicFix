@@ -51,8 +51,8 @@ export function StaffDashboardPage() {
   if (loading) return <LoadingState label="Loading staff assignments..." />;
   if (error) return <ErrorBanner message={error} onRetry={load} />;
 
-  const newAssignments = complaints.filter((c) => c.status === 'Assigned');
-  const ongoing = complaints.filter((c) => c.status === 'Ongoing');
+  const newAssignments = complaints.filter((c) => ['Assigned', 'Reopened'].includes(c.status));
+  const ongoing = complaints.filter((c) => ['Ongoing', 'Resolution Submitted'].includes(c.status));
   const completed = complaints.filter((c) => ['Resolved', 'Closed'].includes(c.status));
   const active = complaints.filter((c) => !['Resolved', 'Closed', 'Rejected'].includes(c.status));
 

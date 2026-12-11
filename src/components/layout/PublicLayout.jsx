@@ -24,6 +24,13 @@ export function PublicLayout() {
 
   return (
     <div className="cf-public-shell">
+      <div className="cf-civic-strip">
+        <div className="cf-container cf-between">
+          <span>MUNICIPAL PUBLIC WORKS • CITIZEN ISSUE REPORTING &amp; TRACKING PORTAL</span>
+          <span>HELPLINE: 1800-425-2484</span>
+        </div>
+      </div>
+
       <header className="cf-navbar">
         <div className="cf-container cf-navbar-inner">
           <Link to="/" className="cf-brand">
@@ -124,10 +131,10 @@ export function PublicLayout() {
         <div className="cf-container cf-footer-grid">
           <div>
             <div className="cf-flex" style={{ marginBottom: 10 }}>
-              <ShieldCheck size={22} style={{ color: '#2dd4bf' }} />
-              <strong style={{ color: '#fff', fontSize: 18 }}>CivicFix</strong>
+              <ShieldCheck size={22} style={{ color: '#e09f7d' }} />
+              <strong style={{ color: '#fff', fontSize: 18, fontFamily: 'var(--cf-serif)' }}>CivicFix</strong>
             </div>
-            <p style={{ fontSize: 14, color: '#cbd5e1', margin: 0 }}>
+            <p style={{ fontSize: 14, color: '#c8c4bc', margin: 0 }}>
               Helping residents and local crews keep neighborhoods clean, safe, and running smoothly.
             </p>
           </div>
@@ -155,7 +162,7 @@ export function PublicLayout() {
             <p style={{ fontSize: 14, margin: '0 0 6px' }}>Civic Operations Center</p>
             <p style={{ fontSize: 14, margin: '0 0 6px' }}>support@civicfix.gov.example</p>
             <p style={{ fontSize: 14, margin: '0 0 10px' }}>Helpline: 1800-425-2484</p>
-            <Link to="/contact" style={{ color: '#5eead4', fontSize: 14, fontWeight: 600 }}>
+            <Link to="/contact" style={{ color: '#e09f7d', fontSize: 14, fontWeight: 600 }}>
               Contact Municipal Desk →
             </Link>
           </div>

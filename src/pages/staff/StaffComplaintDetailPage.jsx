@@ -30,7 +30,8 @@ export function StaffComplaintDetailPage() {
   const [savingProgress, setSavingProgress] = useState(false);
 
   const [resRemarks, setResRemarks] = useState('');
-  const [resFiles, setResFiles] = useState([]);
+  const [resImages, setResImages] = useState([]);
+  const [resVideo, setResVideo] = useState(null);
   const [resolving, setResolving] = useState(false);
 
   const load = async () => {
@@ -54,15 +55,24 @@ export function StaffComplaintDetailPage() {
     void load();
   }, [id]);
 
-  const handleFilePick = (e, setter) => {
+  const handleFilePick = (e, setter, expectedType = null) => {
     const selected = Array.from(e.target.files || []);
     const valid = [];
     for (const f of selected) {
       const check = validateMediaFile(f);
-      if (!check.valid) toast.error(check.error || 'Unsupported file.');
-      else valid.push(f);
+      if (!check.valid) {
+        toast.error(check.error || 'Unsupported file.');
+      } else if (expectedType && check.fileType !== expectedType) {
+        toast.error(`Please select a ${expectedType} file.`);
+      } else {
+        valid.push(f);
+      }
     }
-    setter((prev) => [...prev, ...valid].slice(0, 5));
+    if (expectedType === 'video') {
+      setter(valid[0] || null);
+    } else {
+      setter((prev) => [...prev, ...valid].slice(0, 5));
+    }
   };
 
   const handleAccept = async () => {
@@ -87,7 +97,7 @@ export function StaffComplaintDetailPage() {
         uploadedIds.push(uploaded.id);
       }
       await logStaffProgress(complaint.id, { work_description: workDesc.trim(), progress_percent: Number(percent), is_resolution_submission: false, media_ids: uploadedIds });
-      if (complaint.status === 'Assigned') {
+      if (['Assigned', 'Reopened'].includes(complaint.status)) {
         await transitionComplaintStatus({ complaintId: complaint.id, newStatus: 'Ongoing', remarks: workDesc.trim() });
       }
       toast.success('Field progress logged.');
@@ -101,29 +111,45 @@ export function StaffComplaintDetailPage() {
     }
   };
 
-  const handleMarkResolved = async (e) => {
+  const handleSubmitResolution = async (e) => {
     e.preventDefault();
     if (!complaint || !profile?.id) return;
     if (!resRemarks.trim()) return toast.error('Resolution remarks are required.');
-    const existingAfterCount = media.filter((m) => ['after', 'resolution'].includes(m.media_stage)).length;
-    if (resFiles.length === 0 && existingAfterCount === 0) {
-      return toast.error('Please upload resolution proof (after photo or video) before marking as Resolved.');
+    const existingAfterImages = media.filter((m) => ['after', 'resolution'].includes(m.media_stage) && m.file_type === 'image').length;
+    if (resImages.length === 0 && existingAfterImages === 0) {
+      return toast.error('Please upload at least one after-work image before submitting resolution.');
     }
 
     setResolving(true);
     try {
       const uploadedPaths = [];
       const uploadedIds = [];
-      for (const file of resFiles) {
-        const uploaded = await uploadComplaintMediaFile({ complaintId: complaint.id, file, bucket: 'resolution-evidence', stage: 'resolution' });
-        uploadedPaths.push(uploaded.storage_path);
+      for (const file of resImages) {
+        const uploaded = await uploadComplaintMediaFile({ complaintId: complaint.id, file, bucket: 'resolution-evidence', stage: 'after' });
+        uploadedPaths.push(uploaded.signedUrl || uploaded.url || uploaded.storage_path);
         uploadedIds.push(uploaded.id);
       }
-      await logStaffProgress(complaint.id, { work_description: resRemarks.trim(), progress_percent: 100, is_resolution_submission: true, media_ids: uploadedIds });
-      await transitionComplaintStatus({ complaintId: complaint.id, newStatus: 'Resolved', remarks: resRemarks.trim(), progressImagePaths: uploadedPaths });
-      toast.success('Work marked as Resolved and sent to Admin for verification.');
+      if (resVideo) {
+        const uploadedVid = await uploadComplaintMediaFile({ complaintId: complaint.id, file: resVideo, bucket: 'resolution-evidence', stage: 'resolution' });
+        uploadedPaths.push(uploadedVid.signedUrl || uploadedVid.url || uploadedVid.storage_path);
+        uploadedIds.push(uploadedVid.id);
+      }
+      await logStaffProgress(complaint.id, {
+        work_description: resRemarks.trim(),
+        progress_percent: 100,
+        is_resolution_submission: true,
+        media_ids: uploadedIds,
+      });
+      await transitionComplaintStatus({
+        complaintId: complaint.id,
+        newStatus: 'Resolution Submitted',
+        remarks: resRemarks.trim(),
+        progressImagePaths: uploadedPaths,
+      });
+      toast.success('Resolution evidence submitted to Admin for verification.');
       setResRemarks('');
-      setResFiles([]);
+      setResImages([]);
+      setResVideo(null);
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to submit resolution.');
@@ -135,7 +161,7 @@ export function StaffComplaintDetailPage() {
   if (loading) return <LoadingState label="Loading assignment console..." />;
   if (error || !complaint) return <ErrorBanner message={error || 'Complaint not found.'} onRetry={load} />;
 
-  const isCompleted = ['Resolved', 'Closed', 'Rejected'].includes(complaint.status);
+  const canWork = ['Assigned', 'Ongoing', 'Reopened'].includes(complaint.status);
 
   return (
     <div className="cf-stack">
@@ -151,9 +177,27 @@ export function StaffComplaintDetailPage() {
           <PriorityBadge priority={complaint.priority} />
           <StatusBadge status={complaint.status} />
           <OverdueBadge complaint={complaint} />
-          {complaint.status === 'Assigned' && <Button size="sm" variant="teal" onClick={handleAccept}><Play size={14} />Accept & Start Work</Button>}
+          {['Assigned', 'Reopened'].includes(complaint.status) && (
+            <Button size="sm" variant="teal" onClick={handleAccept}><Play size={14} />Accept & Start Work</Button>
+          )}
         </div>
       </div>
+
+      {complaint.resolution_rejection_reason && complaint.status === 'Ongoing' && (
+        <div className="cf-alert cf-alert-error">
+          <div>
+            <strong>Admin Returned Resolution for Rework:</strong> {complaint.resolution_rejection_reason}
+          </div>
+        </div>
+      )}
+
+      {complaint.status === 'Resolution Submitted' && (
+        <div className="cf-alert cf-alert-teal">
+          <div>
+            <strong>Pending Admin Verification:</strong> Your resolution remarks and after-work evidence have been submitted and are awaiting administrator review.
+          </div>
+        </div>
+      )}
 
       <div className="cf-grid-sidebar">
         <div className="cf-stack">
@@ -173,7 +217,7 @@ export function StaffComplaintDetailPage() {
             <CardContent><MediaGallery media={media} /></CardContent>
           </Card>
 
-          {!isCompleted && (
+          {canWork && (
             <div className="cf-grid-2">
               <Card>
                 <CardHeader style={{ flexDirection: 'column' }}><CardTitle>Log Work Progress</CardTitle><CardDescription>Upload before or in-progress photos/videos.</CardDescription></CardHeader>
@@ -187,12 +231,11 @@ export function StaffComplaintDetailPage() {
                         <Select value={mediaStage} onChange={(e) => setMediaStage(e.target.value)}>
                           <option value="before">Before Work</option>
                           <option value="progress">In Progress</option>
-                          <option value="after">After Work</option>
                         </Select>
                       </div>
                     </div>
                     <label className="cf-upload-drop" style={{ flexDirection: 'row', padding: 10 }}>
-                      <Upload size={15} color="#0d9488" />
+                      <Upload size={15} color="var(--cf-accent)" />
                       <span>{files.length > 0 ? `${files.length} file(s) selected` : 'Attach progress photo/video'}</span>
                       <input type="file" multiple accept="image/jpeg,image/png,image/jpg,video/mp4,video/webm" onChange={(e) => handleFilePick(e, setFiles)} style={{ display: 'none' }} />
                     </label>
@@ -201,22 +244,30 @@ export function StaffComplaintDetailPage() {
                 </CardContent>
               </Card>
 
-              <Card style={{ borderColor: '#5eead4' }}>
+              <Card style={{ borderColor: 'var(--cf-navy)', borderTop: '3px solid var(--cf-navy)' }}>
                 <CardHeader style={{ flexDirection: 'column' }}>
-                  <CardTitle>Submit Resolution Proof</CardTitle>
-                  <CardDescription>Requires remarks and after-work proof. Admin verifies final closure.</CardDescription>
+                  <CardTitle>Mark as Completed (Submit for Admin Verification)</CardTitle>
+                  <CardDescription>Requires resolution remarks and after-work images. Completion video is optional.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <form onSubmit={handleMarkResolved} className="cf-stack-sm">
-                    <div className="cf-field"><Label>Resolution Remarks *</Label><Textarea value={resRemarks} onChange={(e) => setResRemarks(e.target.value)} required /></div>
-                    <label className="cf-upload-drop" style={{ flexDirection: 'row', padding: 10, borderColor: '#0d9488' }}>
-                      <Upload size={15} color="#0d9488" />
-                      <span>{resFiles.length > 0 ? `${resFiles.length} proof file(s) ready` : 'Upload after/resolution photo or video *'}</span>
-                      <input type="file" multiple accept="image/jpeg,image/png,image/jpg,video/mp4,video/webm" onChange={(e) => handleFilePick(e, setResFiles)} style={{ display: 'none' }} />
+                  <form onSubmit={handleSubmitResolution} className="cf-stack-sm">
+                    <div className="cf-field">
+                      <Label>Resolution Remarks *</Label>
+                      <Textarea value={resRemarks} onChange={(e) => setResRemarks(e.target.value)} placeholder="Describe the completed repair and verification checks..." required />
+                    </div>
+                    <label className="cf-upload-drop" style={{ flexDirection: 'row', padding: 10, borderColor: 'var(--cf-navy)' }}>
+                      <Upload size={15} color="var(--cf-accent)" />
+                      <span>{resImages.length > 0 ? `${resImages.length} after-work image(s) ready` : 'Upload after-work images (JPG/PNG) *'}</span>
+                      <input type="file" multiple accept="image/jpeg,image/png,image/jpg" onChange={(e) => handleFilePick(e, setResImages, 'image')} style={{ display: 'none' }} />
+                    </label>
+                    <label className="cf-upload-drop" style={{ flexDirection: 'row', padding: 10 }}>
+                      <Upload size={15} color="var(--cf-accent)" />
+                      <span>{resVideo ? `Video: ${resVideo.name}` : 'Upload completion video (optional, MP4/WEBM)'}</span>
+                      <input type="file" accept="video/mp4,video/webm" onChange={(e) => handleFilePick(e, setResVideo, 'video')} style={{ display: 'none' }} />
                     </label>
                     <Button type="submit" fullWidth variant="teal" disabled={resolving}>
                       <CheckCircle2 size={15} />
-                      {resolving ? 'Submitting...' : 'Mark Work Completed (Resolved)'}
+                      {resolving ? 'Submitting for Verification...' : 'Mark as Completed'}
                     </Button>
                   </form>
                 </CardContent>
@@ -226,7 +277,7 @@ export function StaffComplaintDetailPage() {
 
           <Card>
             <CardHeader><CardTitle>Status Timeline</CardTitle></CardHeader>
-            <CardContent><StatusTimeline currentStatus={complaint.status} history={history} /></CardContent>
+            <CardContent><StatusTimeline currentStatus={complaint.status} history={history} media={media} /></CardContent>
           </Card>
         </div>
 

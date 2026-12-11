@@ -30,9 +30,9 @@ export function ContactPage() {
       <div className="cf-grid-sidebar" style={{ gridTemplateColumns: '1fr 2fr' }}>
         <Card>
           <CardContent className="cf-stack">
-            <div className="cf-flex"><MapPin size={18} color="#0d9488" /><div><strong>CivicFix Command Center</strong><p className="cf-muted">Municipal Annex, Ripon Road</p></div></div>
-            <div className="cf-flex"><Phone size={18} color="#0d9488" /><div><strong>24/7 Helpline</strong><p className="cf-muted">1800-425-2484</p></div></div>
-            <div className="cf-flex"><Mail size={18} color="#0d9488" /><div><strong>Email Support</strong><p className="cf-muted">support@civicfix.gov.example</p></div></div>
+            <div className="cf-flex"><MapPin size={18} color="var(--cf-accent)" /><div><strong>CivicFix Command Center</strong><p className="cf-muted">Municipal Annex, Ripon Road</p></div></div>
+            <div className="cf-flex"><Phone size={18} color="var(--cf-accent)" /><div><strong>24/7 Helpline</strong><p className="cf-muted">1800-425-2484</p></div></div>
+            <div className="cf-flex"><Mail size={18} color="var(--cf-accent)" /><div><strong>Email Support</strong><p className="cf-muted">support@civicfix.gov.example</p></div></div>
           </CardContent>
         </Card>
 

@@ -70,6 +70,19 @@ const userSchema = new Schema(
 export const User = mongoose.model('User', userSchema);
 
 // 3. Complaints
+const mediaSummarySchema = new Schema(
+  {
+    media_id: { type: Schema.Types.ObjectId, ref: 'ComplaintMedia', default: null },
+    url: { type: String, required: true },
+    file_type: { type: String, enum: ['image', 'video', 'document'], required: true },
+    media_stage: { type: String, default: 'evidence' },
+    storage_provider: { type: String, default: 'gridfs' },
+    caption: { type: String, default: null },
+    uploaded_at: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
+
 const complaintSchema = new Schema(
   {
     complaint_code: { type: String, required: true, unique: true, index: true },
@@ -99,7 +112,18 @@ const complaintSchema = new Schema(
     priority_approved: { type: Boolean, default: false },
     status: {
       type: String,
-      enum: ['Submitted', 'Under Review', 'Approved', 'Assigned', 'Ongoing', 'Resolved', 'Closed', 'Rejected'],
+      enum: [
+        'Submitted',
+        'Under Review',
+        'Approved',
+        'Assigned',
+        'Ongoing',
+        'Resolution Submitted',
+        'Resolved',
+        'Closed',
+        'Reopened',
+        'Rejected',
+      ],
       default: 'Submitted',
       index: true,
     },
@@ -113,16 +137,64 @@ const complaintSchema = new Schema(
     contact_name: { type: String, required: true, trim: true },
     contact_phone: { type: String, required: true, trim: true },
     contact_email: { type: String, default: null },
+    media: { type: [mediaSummarySchema], default: [] },
     admin_remarks: { type: String, default: null },
     rejection_reason: { type: String, default: null },
+    resolution_remarks: { type: String, default: null },
+    resolution_evidence: { type: [mediaSummarySchema], default: [] },
+    resolution_rejection_reason: { type: String, default: null },
+    admin_verification: {
+      verified_by: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+      verified_by_name: { type: String, default: null },
+      verified_at: { type: Date, default: null },
+      decision: { type: String, enum: ['accepted', 'rejected', null], default: null },
+      remarks: { type: String, default: null },
+    },
+    citizen_confirmation: {
+      solved: { type: Boolean, default: null },
+      rating: { type: Number, min: 1, max: 5, default: null },
+      comments: { type: String, default: null },
+      reason: { type: String, default: null },
+      evidence_url: { type: String, default: null },
+      confirmed_at: { type: Date, default: null },
+    },
     reopen_count: { type: Number, default: 0 },
     reopen_reason: { type: String, default: null },
     due_at: { type: Date, default: null, index: true },
+    submitted_at: { type: Date, default: Date.now },
+    reviewed_at: { type: Date, default: null },
+    approved_at: { type: Date, default: null },
+    assigned_at: { type: Date, default: null },
+    work_started_at: { type: Date, default: null },
+    resolution_submitted_at: { type: Date, default: null },
     resolved_at: { type: Date, default: null },
     closed_at: { type: Date, default: null },
+    reopened_at: { type: Date, default: null },
     is_seed: { type: Boolean, default: false },
   },
-  baseOptions,
+  {
+    timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
+    toJSON: {
+      virtuals: true,
+      versionKey: false,
+      transform: (_doc, ret) => {
+        ret.id = ret._id.toString();
+        delete ret._id;
+        ret.complaintId = ret.complaint_code;
+        ret.userId = ret.citizen_id?._id?.toString?.() || ret.citizen_id?.id || ret.citizen_id?.toString?.() || null;
+        ret.assignedDepartment = ret.department_id;
+        ret.assignedStaff = ret.assigned_staff_id;
+        ret.resolutionRemarks = ret.resolution_remarks || null;
+        ret.resolutionEvidence = ret.resolution_evidence || [];
+        ret.resolvedAt = ret.resolved_at || null;
+        ret.citizenConfirmation = ret.citizen_confirmation || null;
+        ret.closedAt = ret.closed_at || null;
+        ret.createdAt = ret.created_at;
+        ret.updatedAt = ret.updated_at;
+        return ret;
+      },
+    },
+  },
 );
 complaintSchema.index({ created_at: -1 });
 export const Complaint = mongoose.model('Complaint', complaintSchema);
@@ -140,8 +212,10 @@ const complaintMediaSchema = new Schema(
     file_type: { type: String, enum: ['image', 'video', 'document'], required: true },
     mime_type: { type: String, required: true },
     file_size: { type: Number, required: true },
+    storage_provider: { type: String, enum: ['gridfs', 'cloudinary'], default: 'gridfs' },
     storage_bucket: { type: String, required: true },
     storage_path: { type: String, required: true },
+    url: { type: String, default: null },
     caption: { type: String, default: null },
   },
   baseOptions,
@@ -162,17 +236,30 @@ const assignmentSchema = new Schema(
   baseOptions,
 );
 export const ComplaintAssignment = mongoose.model('ComplaintAssignment', assignmentSchema);
+export const Assignment = ComplaintAssignment;
 
 // 6. Complaint Status History
+const historyEvidenceSchema = new Schema(
+  {
+    url: { type: String, required: true },
+    file_type: { type: String, default: 'image' },
+    media_stage: { type: String, default: null },
+    caption: { type: String, default: null },
+  },
+  { _id: false },
+);
+
 const statusHistorySchema = new Schema(
   {
     complaint_id: { type: Schema.Types.ObjectId, ref: 'Complaint', required: true, index: true },
     previous_status: { type: String, default: null },
     new_status: { type: String, required: true },
+    stage_label: { type: String, default: null },
     updated_by: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     remarks: { type: String, default: null },
     progress_image_paths: { type: [String], default: [] },
     supporting_doc_paths: { type: [String], default: [] },
+    evidence_urls: { type: [historyEvidenceSchema], default: [] },
   },
   baseOptions,
 );
@@ -214,7 +301,7 @@ const feedbackSchema = new Schema(
     complaint_id: { type: Schema.Types.ObjectId, ref: 'Complaint', required: true, unique: true },
     citizen_id: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     department_id: { type: Schema.Types.ObjectId, ref: 'Department', default: null, index: true },
-    rating: { type: Number, required: true, min: 1, max: 5 },
+    rating: { type: Number, min: 1, max: 5, default: null },
     is_issue_solved: { type: Boolean, required: true },
     comments: { type: String, default: null },
     reopen_requested: { type: Boolean, default: false },

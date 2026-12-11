@@ -5,9 +5,12 @@ const EVENT_TITLES = {
   staff_assigned: 'Field Staff Assigned to Your Issue',
   work_started: 'Field Work Started on Your Issue',
   progress_updated: 'Field Work Progress Updated',
+  resolution_submitted: 'Resolution Submitted for Admin Verification',
+  resolution_rejected: 'Resolution Returned for Rework',
   resolved: 'Your Complaint Has Been Resolved',
+  closed: 'Complaint Confirmed & Closed',
   rejected: 'Complaint Status Update: Rejected',
-  feedback_request: 'Please Share Your Feedback',
+  feedback_request: 'Please Confirm Resolution & Share Feedback',
   reopened: 'Complaint Reopened for Review',
 };
 
@@ -32,12 +35,16 @@ export function statusToEmailEvent(status) {
       return 'staff_assigned';
     case 'Ongoing':
       return 'work_started';
+    case 'Resolution Submitted':
+      return 'resolution_submitted';
     case 'Resolved':
       return 'resolved';
     case 'Rejected':
       return 'rejected';
+    case 'Reopened':
+      return 'reopened';
     case 'Closed':
-      return 'feedback_request';
+      return 'closed';
     default:
       return 'progress_updated';
   }

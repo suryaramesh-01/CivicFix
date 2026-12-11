@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Trash2, UserCheck } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Eye, Trash2, UserCheck, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { COMPLAINT_PRIORITIES, COMPLAINT_STATUSES } from '@/lib/constants';
 import { formatDateTime } from '@/lib/utils';
 import { fetchAllProfiles, fetchDepartments } from '@/services/admin';
 import { deleteComplaintById, fetchComplaintDetails, transitionComplaintStatus } from '@/services/complaints';
-import { Button, Card, CardContent, CardHeader, CardTitle, Label, Select, Textarea } from '@/components/ui/primitives';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Select, Textarea } from '@/components/ui/primitives';
 import { ConfirmDialog, ErrorBanner, LoadingState } from '@/components/common/StateBlocks';
 import { OverdueBadge, PriorityBadge, StatusBadge } from '@/components/common/StatusBadge';
 import { StatusTimeline } from '@/components/common/StatusTimeline';
@@ -33,6 +33,7 @@ export function AdminComplaintDetailPage() {
   const [selectedStaff, setSelectedStaff] = useState('');
   const [selectedPriority, setSelectedPriority] = useState('medium');
   const [remarks, setRemarks] = useState('');
+  const [verificationNotes, setVerificationNotes] = useState('');
   const [saving, setSaving] = useState(false);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -71,15 +72,27 @@ export function AdminComplaintDetailPage() {
     void load();
   }, [id]);
 
-  const handleUpdate = async (overrideStatus) => {
+  const handleUpdate = async (overrideStatus, customRemarks = null) => {
     if (!complaint) return;
     const targetStatus = overrideStatus || nextStatus;
+    const finalRemarks = customRemarks !== null ? customRemarks : remarks.trim();
+
+    if (targetStatus === 'Rejected' && !finalRemarks) {
+      return toast.error('Please enter a rejection reason.');
+    }
+    if (complaint.status === 'Resolution Submitted' && targetStatus === 'Ongoing' && !finalRemarks) {
+      return toast.error('Please enter a reason why the resolution evidence was rejected.');
+    }
+    if (targetStatus === 'Assigned' && (!selectedDept || !selectedStaff)) {
+      return toast.error('Select both a department and a field staff member before assigning.');
+    }
+
     setSaving(true);
     try {
       await transitionComplaintStatus({
         complaintId: complaint.id,
         newStatus: targetStatus,
-        remarks: remarks.trim() || `Status updated to ${targetStatus} by administrator.`,
+        remarks: finalRemarks || `Status updated to ${targetStatus} by administrator.`,
         departmentId: selectedDept || null,
         staffId: selectedStaff || null,
         priority: selectedPriority,
@@ -87,6 +100,7 @@ export function AdminComplaintDetailPage() {
       });
       toast.success(`Complaint ${complaint.complaint_code} updated to ${targetStatus}.`);
       setRemarks('');
+      setVerificationNotes('');
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Update failed.');
@@ -113,6 +127,7 @@ export function AdminComplaintDetailPage() {
   if (error || !complaint) return <ErrorBanner message={error || 'Complaint not found.'} onRetry={load} />;
 
   const filteredStaff = selectedDept ? staffList.filter((s) => !s.department_id || s.department_id === selectedDept) : staffList;
+  const resolutionMedia = media.filter((m) => ['after', 'resolution'].includes(m.media_stage));
 
   return (
     <div className="cf-stack">
@@ -131,6 +146,61 @@ export function AdminComplaintDetailPage() {
           <Button size="sm" variant="danger" onClick={() => setDeleteOpen(true)}><Trash2 size={14} />Delete</Button>
         </div>
       </div>
+
+      {complaint.status === 'Resolution Submitted' && (
+        <Card style={{ borderColor: 'var(--cf-navy)', borderLeft: '4px solid var(--cf-navy)', background: 'var(--cf-surface-soft)' }}>
+          <CardHeader style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+            <CardTitle>Admin Resolution Verification Required</CardTitle>
+            <CardDescription>
+              Field staff has completed work and submitted resolution proof. Review the remarks and after-work evidence before marking Resolved.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="cf-stack">
+            {complaint.resolution_remarks && (
+              <div className="cf-card cf-card-soft" style={{ padding: 12, fontSize: 13 }}>
+                <strong>Staff Resolution Remarks:</strong>
+                <p style={{ margin: '4px 0 0' }}>{complaint.resolution_remarks}</p>
+              </div>
+            )}
+            <MediaGallery media={resolutionMedia} />
+            <div className="cf-field">
+              <Label htmlFor="verify-notes">Verification Remarks / Rejection Reason</Label>
+              <Textarea
+                id="verify-notes"
+                value={verificationNotes}
+                onChange={(e) => setVerificationNotes(e.target.value)}
+                placeholder="Enter verification approval note, or reason for returning to Ongoing..."
+              />
+            </div>
+            <div className="cf-flex" style={{ flexWrap: 'wrap', gap: 10 }}>
+              <Button
+                variant="teal"
+                disabled={saving}
+                onClick={() => handleUpdate('Resolved', verificationNotes.trim() || 'Resolution evidence verified and accepted.')}
+              >
+                <CheckCircle2 size={15} />
+                Accept Resolution & Mark Resolved
+              </Button>
+              <Button
+                variant="danger"
+                disabled={saving}
+                onClick={() => handleUpdate('Ongoing', verificationNotes.trim())}
+              >
+                <XCircle size={15} />
+                Reject & Return to Ongoing
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {complaint.status === 'Reopened' && (
+        <div className="cf-alert cf-alert-error">
+          <div>
+            <strong>Complaint Reopened by Citizen:</strong> {complaint.reopen_reason || 'Citizen reported the issue is not solved.'} Please review and reassign below.
+          </div>
+        </div>
+      )}
 
       <div className="cf-grid-sidebar">
         <div className="cf-stack">
@@ -193,13 +263,13 @@ export function AdminComplaintDetailPage() {
 
           <Card>
             <CardHeader><CardTitle>Status Timeline & Activity History</CardTitle></CardHeader>
-            <CardContent><StatusTimeline currentStatus={complaint.status} history={history} /></CardContent>
+            <CardContent><StatusTimeline currentStatus={complaint.status} history={history} media={media} /></CardContent>
           </Card>
         </div>
 
         <div className="cf-stack">
           <Card>
-            <CardHeader><CardTitle>Administrative Controls</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Administrative Review & Assignment</CardTitle></CardHeader>
             <CardContent className="cf-stack">
               <div className="cf-field">
                 <Label htmlFor="adm-status">Workflow Status</Label>
@@ -214,14 +284,14 @@ export function AdminComplaintDetailPage() {
                 </Select>
               </div>
               <div className="cf-field">
-                <Label htmlFor="adm-dept">Assign Department</Label>
+                <Label htmlFor="adm-dept">Select Department</Label>
                 <Select id="adm-dept" value={selectedDept} onChange={(e) => setSelectedDept(e.target.value)}>
                   <option value="">Select department...</option>
                   {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </Select>
               </div>
               <div className="cf-field">
-                <Label htmlFor="adm-staff">Assign Field Officer</Label>
+                <Label htmlFor="adm-staff">Assign Field Staff</Label>
                 <Select id="adm-staff" value={selectedStaff} onChange={(e) => setSelectedStaff(e.target.value)}>
                   <option value="">Select field staff...</option>
                   {filteredStaff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
@@ -233,24 +303,29 @@ export function AdminComplaintDetailPage() {
               </div>
 
               <div className="cf-stack-sm">
-                <Button fullWidth variant="teal" onClick={() => handleUpdate()} disabled={saving}>
-                  {saving ? 'Updating...' : 'Save Status & Assignment'}
+                {['Submitted', 'Reopened'].includes(complaint.status) && (
+                  <Button fullWidth variant="outline" onClick={() => handleUpdate('Under Review')} disabled={saving}>
+                    <Eye size={14} />Mark Under Review
+                  </Button>
+                )}
+                {['Submitted', 'Under Review', 'Reopened'].includes(complaint.status) && (
+                  <div className="cf-grid-2" style={{ gap: 8 }}>
+                    <Button variant="outline" onClick={() => handleUpdate('Approved')} disabled={saving}>
+                      <Check size={14} />Approve
+                    </Button>
+                    <Button variant="danger" onClick={() => handleUpdate('Rejected')} disabled={saving}>
+                      <XCircle size={14} />Reject
+                    </Button>
+                  </div>
+                )}
+                {selectedDept && selectedStaff && (
+                  <Button fullWidth variant="teal" onClick={() => handleUpdate('Assigned')} disabled={saving}>
+                    <UserCheck size={14} />{complaint.status === 'Reopened' ? 'Reassign Field Staff' : 'Assign Department & Staff'}
+                  </Button>
+                )}
+                <Button fullWidth variant="outline" onClick={() => handleUpdate()} disabled={saving}>
+                  {saving ? 'Updating...' : 'Save Status Update'}
                 </Button>
-                {complaint.status === 'Submitted' && (
-                  <Button fullWidth variant="outline" onClick={() => handleUpdate('Approved')} disabled={saving}>
-                    <Check size={14} />Quick Approve
-                  </Button>
-                )}
-                {selectedDept && selectedStaff && complaint.status !== 'Assigned' && (
-                  <Button fullWidth variant="outline" onClick={() => handleUpdate('Assigned')} disabled={saving}>
-                    <UserCheck size={14} />Assign to Selected Staff
-                  </Button>
-                )}
-                {complaint.status === 'Resolved' && (
-                  <Button fullWidth variant="primary" onClick={() => handleUpdate('Closed')} disabled={saving}>
-                    Verify Resolution & Close
-                  </Button>
-                )}
               </div>
             </CardContent>
           </Card>

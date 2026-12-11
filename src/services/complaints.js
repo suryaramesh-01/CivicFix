@@ -4,10 +4,32 @@ export async function fetchComplaints(params = {}) {
   const sp = new URLSearchParams();
   if (params.q) sp.set('q', params.q);
   if (params.status) sp.set('status', params.status);
+  if (params.category) sp.set('category', params.category);
+  if (params.priority) sp.set('priority', params.priority);
+  if (params.page) sp.set('page', String(params.page));
   if (params.limit) sp.set('limit', String(params.limit));
   const qs = sp.toString();
   const data = await apiRequest(`/api/complaints${qs ? `?${qs}` : ''}`);
   return data.complaints;
+}
+
+export async function fetchComplaintsPaginated(params = {}) {
+  const sp = new URLSearchParams();
+  if (params.q) sp.set('q', params.q);
+  if (params.status) sp.set('status', params.status);
+  if (params.category) sp.set('category', params.category);
+  if (params.priority) sp.set('priority', params.priority);
+  if (params.page) sp.set('page', String(params.page));
+  if (params.limit) sp.set('limit', String(params.limit));
+  const qs = sp.toString();
+  return apiRequest(`/api/complaints${qs ? `?${qs}` : ''}`);
+}
+
+export async function confirmComplaintResolution(complaintId, payload) {
+  return apiRequest(`/api/complaints/${complaintId}/confirm`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function uploadComplaintMediaFile({ complaintId, file, bucket, stage, caption }) {

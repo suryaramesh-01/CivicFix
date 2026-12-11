@@ -11,7 +11,7 @@ router.get('/stats', async (_req, res) => {
     const resolved_complaints = complaints.filter((c) => ['Resolved', 'Closed'].includes(c.status)).length;
     const active_complaints = complaints.filter((c) => !['Resolved', 'Closed', 'Rejected'].includes(c.status)).length;
 
-    const resolvedItems = complaints.filter((c) => c.resolved_at);
+    const resolvedItems = complaints.filter((c) => ['Resolved', 'Closed'].includes(c.status) && c.resolved_at);
     const avg_resolution_hours =
       resolvedItems.length > 0
         ? Number(
@@ -36,10 +36,11 @@ router.get('/stats', async (_req, res) => {
       .sort({ created_at: -1 })
       .lean();
 
+    const ratedFeedback = allFeedback.filter((f) => typeof f.rating === 'number');
     const total_feedback = allFeedback.length;
     const avg_rating =
-      total_feedback > 0
-        ? Number((allFeedback.reduce((s, f) => s + f.rating, 0) / total_feedback).toFixed(1))
+      ratedFeedback.length > 0
+        ? Number((ratedFeedback.reduce((s, f) => s + f.rating, 0) / ratedFeedback.length).toFixed(1))
         : 0;
 
     const testimonials = allFeedback
@@ -110,6 +111,7 @@ router.get('/track/:code', async (req, res) => {
         id: h._id.toString(),
         previous_status: h.previous_status,
         new_status: h.new_status,
+        stage_label: h.stage_label || null,
         remarks: h.remarks,
         created_at: h.created_at,
       })),

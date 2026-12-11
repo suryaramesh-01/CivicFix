@@ -141,7 +141,7 @@ export function CitizenFeedbackPage() {
                 <div className="cf-field">
                   <Label>Optional Feedback Image</Label>
                   <label className="cf-upload-drop" style={{ flexDirection: 'row', padding: 10 }}>
-                    <Upload size={15} color="#0d9488" />
+                    <Upload size={15} color="var(--cf-accent)" />
                     <span>{imageFile ? imageFile.name : 'Attach photo (optional)'}</span>
                     <input type="file" accept="image/jpeg,image/png,image/jpg" onChange={handleFile} style={{ display: 'none' }} />
                   </label>
@@ -169,7 +169,9 @@ export function CitizenFeedbackPage() {
                     <Badge variant={fb.is_issue_solved ? 'teal' : 'danger'}>{fb.is_issue_solved ? 'Solved' : 'Reopen Requested'}</Badge>
                   </div>
                   <p style={{ margin: '6px 0 4px', fontWeight: 600 }}>{fb.complaint?.title}</p>
-                  <p style={{ margin: 0, color: '#f59e0b' }}>{'★'.repeat(fb.rating)}{'☆'.repeat(5 - fb.rating)}</p>
+                  {fb.rating && (
+                    <p style={{ margin: 0, color: '#f59e0b' }}>{'★'.repeat(fb.rating)}{'☆'.repeat(5 - fb.rating)}</p>
+                  )}
                   {fb.comments && <p className="cf-muted" style={{ marginTop: 6 }}>{fb.comments}</p>}
                   <p style={{ margin: '8px 0 0', fontSize: 11, color: 'var(--cf-text-muted)' }}>{formatDateTime(fb.created_at)}</p>
                 </div>

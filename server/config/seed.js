@@ -139,6 +139,20 @@ export async function seedInitialData() {
       contact_phone: citizenUser.phone,
       contact_email: citizenUser.email,
       admin_remarks: 'Emergency repair crew dispatched and pressure tested.',
+      resolution_remarks: 'Replaced burst collar and verified pipeline pressure.',
+      admin_verification: {
+        verified_by: adminUser._id,
+        verified_by_name: adminUser.full_name,
+        verified_at: new Date(now - 36 * 3600 * 1000),
+        decision: 'accepted',
+        remarks: 'Repair verified with site pressure readings.',
+      },
+      citizen_confirmation: {
+        solved: true,
+        rating: 5,
+        comments: 'Leak was stopped quickly and the road was cleaned up.',
+        confirmed_at: new Date(now - 24 * 3600 * 1000),
+      },
       due_at: new Date(now - 72 * 3600 * 1000),
       resolved_at: new Date(now - 36 * 3600 * 1000),
       closed_at: new Date(now - 24 * 3600 * 1000),
@@ -147,11 +161,14 @@ export async function seedInitialData() {
     });
 
     await ComplaintStatusHistory.insertMany([
-      { complaint_id: c1._id, previous_status: null, new_status: 'Submitted', updated_by: citizenUser._id, remarks: 'Complaint submitted.' },
-      { complaint_id: c1._id, previous_status: 'Submitted', new_status: 'Assigned', updated_by: adminUser._id, remarks: 'Assigned to Water Department.' },
-      { complaint_id: c1._id, previous_status: 'Assigned', new_status: 'Ongoing', updated_by: staffUser._id, remarks: 'Isolated valve and replaced collar.' },
-      { complaint_id: c1._id, previous_status: 'Ongoing', new_status: 'Resolved', updated_by: staffUser._id, remarks: 'Pipeline repaired and line pressure verified.' },
-      { complaint_id: c1._id, previous_status: 'Resolved', new_status: 'Closed', updated_by: adminUser._id, remarks: 'Verified repair and closed ticket.' },
+      { complaint_id: c1._id, previous_status: null, new_status: 'Submitted', stage_label: 'Complaint Submitted', updated_by: citizenUser._id, remarks: 'Complaint submitted.' },
+      { complaint_id: c1._id, previous_status: 'Submitted', new_status: 'Under Review', stage_label: 'Admin Review', updated_by: adminUser._id, remarks: 'Reviewed main line burst report.' },
+      { complaint_id: c1._id, previous_status: 'Under Review', new_status: 'Approved', stage_label: 'Approved', updated_by: adminUser._id, remarks: 'Approved for urgent repair.' },
+      { complaint_id: c1._id, previous_status: 'Approved', new_status: 'Assigned', stage_label: 'Department Assigned', updated_by: adminUser._id, remarks: 'Assigned to Water Department.' },
+      { complaint_id: c1._id, previous_status: 'Assigned', new_status: 'Ongoing', stage_label: 'Work Started', updated_by: staffUser._id, remarks: 'Isolated valve and replaced collar.' },
+      { complaint_id: c1._id, previous_status: 'Ongoing', new_status: 'Resolution Submitted', stage_label: 'Resolution Submitted', updated_by: staffUser._id, remarks: 'Pipeline repaired and line pressure verified.' },
+      { complaint_id: c1._id, previous_status: 'Resolution Submitted', new_status: 'Resolved', stage_label: 'Admin Verified', updated_by: adminUser._id, remarks: 'Verified repair evidence.' },
+      { complaint_id: c1._id, previous_status: 'Resolved', new_status: 'Closed', stage_label: 'Complaint Closed', updated_by: citizenUser._id, remarks: 'Citizen confirmed issue solved (5/5★).' },
     ]);
 
     await Feedback.create({

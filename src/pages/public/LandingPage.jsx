@@ -20,14 +20,14 @@ import {
 import { Button, Card, CardContent } from '@/components/ui/primitives';
 
 const CATEGORY_CARDS = [
-  { name: 'Water Leakage', icon: <Droplets size={20} />, desc: 'Burst pipes, leaks, and water supply breaks.' },
-  { name: 'Road Damage', icon: <Construction size={20} />, desc: 'Potholes, uneven paving, and damaged curbs.' },
-  { name: 'Garbage Collection', icon: <Trash2 size={20} />, desc: 'Missed pickups, overflowing bins, and dumping.' },
-  { name: 'Drainage Problems', icon: <Waves size={20} />, desc: 'Blocked storm drains and waterlogging.' },
-  { name: 'Street Light Problems', icon: <Lightbulb size={20} />, desc: 'Outages on streets, parks, and walkways.' },
-  { name: 'Electricity Issues', icon: <Zap size={20} />, desc: 'Damaged poles, loose wires, and power faults.' },
-  { name: 'Public Safety', icon: <ShieldAlert size={20} />, desc: 'Open pits, broken railings, and road hazards.' },
-  { name: 'Sanitation', icon: <Sparkles size={20} />, desc: 'Public restrooms, cleaning, and hygiene needs.' },
+  { name: 'Water Leakage', icon: <Droplets size={18} />, desc: 'Burst pipes, leaks, and water supply breaks.' },
+  { name: 'Road Damage', icon: <Construction size={18} />, desc: 'Potholes, uneven paving, and damaged curbs.' },
+  { name: 'Garbage Collection', icon: <Trash2 size={18} />, desc: 'Missed pickups, overflowing bins, and dumping.' },
+  { name: 'Drainage Problems', icon: <Waves size={18} />, desc: 'Blocked storm drains and waterlogging.' },
+  { name: 'Street Light Problems', icon: <Lightbulb size={18} />, desc: 'Outages on streets, parks, and walkways.' },
+  { name: 'Electricity Issues', icon: <Zap size={18} />, desc: 'Damaged poles, loose wires, and power faults.' },
+  { name: 'Public Safety', icon: <ShieldAlert size={18} />, desc: 'Open pits, broken railings, and road hazards.' },
+  { name: 'Sanitation', icon: <Sparkles size={18} />, desc: 'Public restrooms, cleaning, and hygiene needs.' },
 ];
 
 export function LandingPage() {
@@ -54,20 +54,20 @@ export function LandingPage() {
 
   return (
     <div>
-      {/* Hero Section */}
+      {/* Editorial Civic Hero Section */}
       <section className="cf-hero">
         <div className="cf-container cf-hero-grid">
           <div className="cf-stack">
             <div>
               <span className="cf-pill">
-                <MapPin size={14} />
+                <MapPin size={13} />
                 Neighborhood Issue Reporting
               </span>
             </div>
             <h1 className="cf-h1">Building Better Communities Together.</h1>
-            <p className="cf-muted" style={{ fontSize: 17, maxWidth: 540 }}>
+            <p className="cf-muted" style={{ fontSize: 16, maxWidth: 530 }}>
               Spot a pothole, water leak, or broken streetlight? Report it in under a minute and
-              follow local crews until the work is done.
+              follow local crews until the work is verified complete.
             </p>
             <div className="cf-flex">
               <Link to="/citizen/report">
@@ -89,54 +89,57 @@ export function LandingPage() {
             <img
               src="/civicfix-hero.svg"
               alt="CivicFix community issue tracking overview"
-              style={{ width: '100%', maxWidth: 500, borderRadius: 18, border: '1px solid var(--cf-border)', boxShadow: '0 16px 36px rgba(15,41,66,0.12)' }}
+              style={{
+                width: '100%',
+                maxWidth: 500,
+                borderRadius: 6,
+                border: '1px solid var(--cf-border)',
+                boxShadow: '0 6px 18px rgba(26, 29, 33, 0.1)',
+              }}
             />
           </div>
         </div>
       </section>
 
-      {/* Our Impact */}
+      {/* Our Impact - Horizontal Civic Ledger */}
       <section className="cf-section-white">
         <div className="cf-container">
-          <div style={{ marginBottom: 24 }}>
-            <p className="cf-eyebrow">Our Impact</p>
-            <h2 className="cf-h2">Community Progress at a Glance</h2>
+          <div className="cf-between" style={{ marginBottom: 20 }}>
+            <div>
+              <p className="cf-eyebrow">Public Record</p>
+              <h2 className="cf-h2">Community Progress at a Glance</h2>
+            </div>
+            <span style={{ fontSize: 12, color: 'var(--cf-text-muted)' }}>
+              Live municipal database figures
+            </span>
           </div>
 
-          <div className="cf-grid-4">
-            <Card className="cf-card-soft">
-              <CardContent>
-                <p className="cf-muted" style={{ margin: 0, fontSize: 12 }}>Total Issues Reported</p>
-                <p style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 800, color: 'var(--cf-navy)' }}>
-                  {statsLoaded ? (stats?.total_complaints ?? 0) : '—'}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="cf-card-soft">
-              <CardContent>
-                <p className="cf-muted" style={{ margin: 0, fontSize: 12 }}>Issues Fixed</p>
-                <p style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 800, color: 'var(--cf-teal)' }}>
-                  {statsLoaded ? (stats?.resolved_complaints ?? 0) : '—'}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="cf-card-soft">
-              <CardContent>
-                <p className="cf-muted" style={{ margin: 0, fontSize: 12 }}>Average Fix Time</p>
-                <p style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 800, color: 'var(--cf-navy)' }}>
-                  {statsLoaded ? `${stats?.avg_resolution_hours ?? 0} hrs` : '—'}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="cf-card-soft">
-              <CardContent>
-                <p className="cf-muted" style={{ margin: 0, fontSize: 12 }}>Resident Rating</p>
-                <p className="cf-flex" style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 800, color: '#d97706' }}>
-                  {statsLoaded ? `${stats?.avg_rating ?? 0}/5` : '—'}
-                  <Star size={22} fill="#fbbf24" color="#f59e0b" />
-                </p>
-              </CardContent>
-            </Card>
+          <div className="cf-ledger-strip">
+            <div className="cf-ledger-cell">
+              <p className="cf-stat-label">Total Issues Reported</p>
+              <p style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: 'var(--cf-navy)' }}>
+                {statsLoaded ? (stats?.total_complaints ?? 0) : '—'}
+              </p>
+            </div>
+            <div className="cf-ledger-cell">
+              <p className="cf-stat-label">Issues Fixed</p>
+              <p style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: 'var(--cf-emerald)' }}>
+                {statsLoaded ? (stats?.resolved_complaints ?? 0) : '—'}
+              </p>
+            </div>
+            <div className="cf-ledger-cell">
+              <p className="cf-stat-label">Average Fix Time</p>
+              <p style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: 'var(--cf-navy)' }}>
+                {statsLoaded ? `${stats?.avg_resolution_hours ?? 0} hrs` : '—'}
+              </p>
+            </div>
+            <div className="cf-ledger-cell">
+              <p className="cf-stat-label">Resident Rating</p>
+              <p className="cf-flex" style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: 'var(--cf-amber)' }}>
+                {statsLoaded ? `${stats?.avg_rating ?? 0}/5` : '—'}
+                <Star size={20} fill="#9a6700" color="#9a6700" />
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -144,22 +147,25 @@ export function LandingPage() {
       {/* How CivicFix Works */}
       <section className="cf-section">
         <div className="cf-container">
-          <div style={{ textAlign: 'center', marginBottom: 32 }}>
-            <p className="cf-eyebrow">How It Works</p>
-            <h2 className="cf-h2">Four Simple Steps</h2>
+          <div style={{ marginBottom: 26, borderBottom: '1px solid var(--cf-border)', paddingBottom: 14 }}>
+            <p className="cf-eyebrow">Workflow</p>
+            <h2 className="cf-h2">Four-Step Resolution Process</h2>
           </div>
 
           <div className="cf-grid-4">
             {[
-              { title: '1. Pin the Problem', desc: 'Drop a pin on the map, add photos or video, and describe what needs fixing.', icon: <MapPin size={20} /> },
-              { title: '2. Quick Review', desc: 'We verify the report and send it straight to the right city team.', icon: <ClipboardCheck size={20} /> },
-              { title: '3. Crew on Site', desc: 'Field officers accept the job and share live progress updates.', icon: <UserCheck size={20} /> },
-              { title: '4. Verified Fix', desc: 'See completion photos and confirm the problem is truly solved.', icon: <CheckCircle2 size={20} /> },
+              { step: 'STEP 01', title: 'Pin the Problem', desc: 'Drop a pin on the map, attach photos or video, and describe what needs fixing.', icon: <MapPin size={18} /> },
+              { step: 'STEP 02', title: 'Quick Review', desc: 'Administrators verify the report and assign it to the right municipal team.', icon: <ClipboardCheck size={18} /> },
+              { step: 'STEP 03', title: 'Crew on Site', desc: 'Field officers accept the assignment and post dated progress updates.', icon: <UserCheck size={18} /> },
+              { step: 'STEP 04', title: 'Verified Fix', desc: 'Inspect after-work photos and confirm the problem is truly solved.', icon: <CheckCircle2 size={18} /> },
             ].map((item) => (
-              <Card key={item.title}>
+              <Card key={item.title} style={{ borderTop: '3px solid var(--cf-navy)' }}>
                 <CardContent>
-                  <div className="cf-icon-box cf-accent-teal">{item.icon}</div>
-                  <h3 style={{ margin: '14px 0 6px', fontSize: 16 }}>{item.title}</h3>
+                  <div className="cf-between">
+                    <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', color: 'var(--cf-accent)' }}>{item.step}</span>
+                    <div className="cf-icon-box cf-accent-navy" style={{ width: 32, height: 32 }}>{item.icon}</div>
+                  </div>
+                  <h3 style={{ margin: '12px 0 6px', fontSize: 16 }}>{item.title}</h3>
                   <p className="cf-muted" style={{ margin: 0 }}>{item.desc}</p>
                 </CardContent>
               </Card>
@@ -171,9 +177,9 @@ export function LandingPage() {
       {/* Main Complaint Categories */}
       <section className="cf-section-white">
         <div className="cf-container">
-          <div className="cf-between" style={{ marginBottom: 26 }}>
+          <div className="cf-between" style={{ marginBottom: 24 }}>
             <div>
-              <p className="cf-eyebrow">Categories</p>
+              <p className="cf-eyebrow">Service Directory</p>
               <h2 className="cf-h2">What Can You Report?</h2>
             </div>
             <Link to="/citizen/report">
@@ -189,7 +195,7 @@ export function LandingPage() {
                     <div className="cf-icon-box cf-accent-navy">{cat.icon}</div>
                     <span className="cf-badge cf-badge-default">{categoryCount(cat.name)}</span>
                   </div>
-                  <h3 style={{ margin: '14px 0 4px', fontSize: 15 }}>{cat.name}</h3>
+                  <h3 style={{ margin: '12px 0 4px', fontSize: 15 }}>{cat.name}</h3>
                   <p className="cf-muted" style={{ margin: 0 }}>{cat.desc}</p>
                 </CardContent>
               </Card>
@@ -203,29 +209,30 @@ export function LandingPage() {
         <div className="cf-container cf-grid-2" style={{ alignItems: 'center' }}>
           <div className="cf-stack">
             <div>
-              <p className="cf-eyebrow">Clear Accountability</p>
+              <p className="cf-eyebrow">Public Accountability</p>
               <h2 className="cf-h2">How Issues Get Resolved</h2>
             </div>
             <p className="cf-muted" style={{ margin: 0 }}>
-              Every report follows a transparent timeline with clear deadlines and photo proof before
-              a case can be closed.
+              Every report follows an auditable timeline with departmental deadlines and photo proof before
+              a case can be marked closed.
             </p>
             <div className="cf-stack-sm">
-              <div className="cf-flex"><CheckCircle2 size={16} color="#0d9488" /><span>Priority deadlines keep urgent hazards moving first.</span></div>
-              <div className="cf-flex"><CheckCircle2 size={16} color="#0d9488" /><span>Crews upload after-work photos before marking any task done.</span></div>
-              <div className="cf-flex"><CheckCircle2 size={16} color="#0d9488" /><span>Residents can reopen a complaint if the fix isn’t complete.</span></div>
+              <div className="cf-flex"><CheckCircle2 size={16} color="#216e4e" /><span>Priority deadlines keep urgent infrastructure hazards moving first.</span></div>
+              <div className="cf-flex"><CheckCircle2 size={16} color="#216e4e" /><span>Crews upload after-work photos before submitting work for verification.</span></div>
+              <div className="cf-flex"><CheckCircle2 size={16} color="#216e4e" /><span>Residents can confirm closure or reopen a case if the issue persists.</span></div>
             </div>
           </div>
 
           <div className="cf-grid-2">
             {[
-              { label: 'Submitted & Reviewed', note: 'Checked & prioritized by staff' },
-              { label: 'Assigned to Crew', note: 'Routed to the local department' },
-              { label: 'Work in Progress', note: 'Live site notes & photos' },
-              { label: 'Verified & Closed', note: 'Photo proof & citizen rating' },
-            ].map((box, i) => (
-              <Card key={box.label} style={i % 2 === 1 ? { borderColor: '#99f6e4', background: '#f0fdfa55' } : undefined}>
+              { code: '01', label: 'Submitted & Reviewed', note: 'Checked & prioritized by admin staff' },
+              { code: '02', label: 'Assigned to Crew', note: 'Routed to the municipal department' },
+              { code: '03', label: 'Work in Progress', note: 'Dated field notes & progress photos' },
+              { code: '04', label: 'Verified & Closed', note: 'Admin verification & citizen sign-off' },
+            ].map((box) => (
+              <Card key={box.label} style={{ borderLeft: '3px solid var(--cf-navy)' }}>
                 <CardContent>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--cf-accent)', marginBottom: 4 }}>{box.code}</div>
                   <p style={{ margin: '0 0 4px', fontWeight: 700 }}>{box.label}</p>
                   <p className="cf-muted" style={{ margin: 0, fontSize: 12 }}>{box.note}</p>
                 </CardContent>
@@ -238,7 +245,7 @@ export function LandingPage() {
       {/* Citizen Feedback */}
       <section className="cf-section-white">
         <div className="cf-container">
-          <div style={{ textAlign: 'center', marginBottom: 28 }}>
+          <div style={{ marginBottom: 24 }}>
             <p className="cf-eyebrow">Community Voices</p>
             <h2 className="cf-h2">Citizen Feedback</h2>
           </div>
@@ -248,9 +255,9 @@ export function LandingPage() {
               {stats.testimonials.map((item, idx) => (
                 <Card key={idx} className="cf-card-soft">
                   <CardContent>
-                    <div className="cf-flex" style={{ gap: 2, color: '#f59e0b' }}>
+                    <div className="cf-flex" style={{ gap: 2, color: '#9a6700' }}>
                       {Array.from({ length: item.rating }).map((_, i) => (
-                        <Star key={i} size={15} fill="#fbbf24" />
+                        <Star key={i} size={14} fill="#9a6700" color="#9a6700" />
                       ))}
                     </div>
                     <p style={{ margin: '12px 0', fontSize: 14 }}>“{item.comments}”</p>
@@ -263,7 +270,7 @@ export function LandingPage() {
               ))}
             </div>
           ) : (
-            <p style={{ textAlign: 'center', color: 'var(--cf-text-muted)', fontSize: 14 }}>
+            <p style={{ color: 'var(--cf-text-muted)', fontSize: 14 }}>
               Citizen reviews appear here once completed complaints are rated.
             </p>
           )}

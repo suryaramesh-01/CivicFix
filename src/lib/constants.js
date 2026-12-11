@@ -18,8 +18,10 @@ export const COMPLAINT_STATUSES = [
   'Approved',
   'Assigned',
   'Ongoing',
+  'Resolution Submitted',
   'Resolved',
   'Closed',
+  'Reopened',
   'Rejected',
 ];
 
@@ -40,8 +42,10 @@ export const STATUS_BADGE_CLASS = {
   Approved: 'cf-badge-info',
   Assigned: 'cf-badge-indigo',
   Ongoing: 'cf-badge-teal',
+  'Resolution Submitted': 'cf-badge-orange',
   Resolved: 'cf-badge-emerald',
   Closed: 'cf-badge-emerald',
+  Reopened: 'cf-badge-danger',
   Rejected: 'cf-badge-danger',
 };
 

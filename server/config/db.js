@@ -19,7 +19,9 @@ export async function connectDatabase() {
 
     console.warn(`[MongoDB] Could not connect to ${uri}. Starting local embedded MongoDB (mongod)...`);
     const { MongoMemoryServer } = await import('mongodb-memory-server');
-    const dbDir = path.resolve(process.cwd(), '.mongo-data');
+    const dbDir = process.env.MONGO_DATA_DIR
+      ? path.resolve(process.env.MONGO_DATA_DIR)
+      : path.resolve(process.cwd(), '.mongo-data');
     fs.mkdirSync(dbDir, { recursive: true });
 
     try {

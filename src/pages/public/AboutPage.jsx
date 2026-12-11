@@ -33,14 +33,14 @@ export function AboutPage() {
         <CardContent className="cf-between" style={{ padding: 28 }}>
           <div>
             <h2 className="cf-flex" style={{ margin: 0, color: '#fff', fontSize: 20 }}>
-              <Globe size={20} color="#2dd4bf" />
+              <Globe size={20} color="#e09f7d" />
               Open-Standards Architecture
             </h2>
             <p style={{ margin: '6px 0 0', fontSize: 14, color: '#cbd5e1' }}>
               Powered by Node.js, Express, MongoDB GridFS, JWT security, and OpenStreetMap.
             </p>
           </div>
-          <div className="cf-flex" style={{ color: '#5eead4', fontSize: 13 }}>
+          <div className="cf-flex" style={{ color: '#e09f7d', fontSize: 13 }}>
             <CheckCircle2 size={16} />
             Privacy-Preserved Tracking
           </div>

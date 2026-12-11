@@ -235,7 +235,7 @@ export function ReportIssuePage() {
                   <Input id="loc-lng" type="number" step="0.000001" value={longitude} onChange={(e) => setLongitude(Number(e.target.value))} />
                 </div>
                 <Button variant="outline" onClick={handleGetGps}>
-                  <LocateFixed size={15} color="#0d9488" />
+                  <LocateFixed size={15} color="var(--cf-accent)" />
                   Use Current GPS
                 </Button>
               </div>
@@ -264,7 +264,7 @@ export function ReportIssuePage() {
             </CardHeader>
             <CardContent className="cf-stack-sm">
               <label className="cf-upload-drop">
-                <Upload size={22} color="#0d9488" />
+                <Upload size={22} color="var(--cf-accent)" />
                 <span>Click to attach images or videos</span>
                 <span style={{ fontSize: 11 }}>Up to 6 files (saved to MongoDB)</span>
                 <input type="file" multiple accept="image/jpeg,image/png,image/jpg,video/mp4,video/webm" onChange={handleFilesSelected} style={{ display: 'none' }} />

@@ -106,7 +106,7 @@ export function RegisterPage() {
             <div className="cf-field">
               <Label htmlFor="reg-avatar">Profile Picture (Optional, JPG/PNG ≤ 5MB)</Label>
               <label className="cf-upload-drop" style={{ flexDirection: 'row', padding: 12 }}>
-                <Upload size={16} color="#0d9488" />
+                <Upload size={16} color="var(--cf-accent)" />
                 <span>{avatarFile ? avatarFile.name : 'Choose a profile photo (optional)'}</span>
                 <input id="reg-avatar" type="file" accept="image/jpeg,image/png,image/jpg" onChange={handleAvatarChange} style={{ display: 'none' }} />
               </label>

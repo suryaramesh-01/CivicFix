@@ -19,7 +19,7 @@ export function StaffUpdateProgressPage() {
     setError(null);
     try {
       const list = await fetchComplaints();
-      setActive(list.filter((c) => ['Assigned', 'Ongoing'].includes(c.status)));
+      setActive(list.filter((c) => ['Assigned', 'Ongoing', 'Reopened'].includes(c.status)));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load active tasks.');
     } finally {
@@ -79,7 +79,7 @@ export function StaffCompletedPage() {
     setError(null);
     try {
       const list = await fetchComplaints();
-      setCompleted(list.filter((c) => ['Resolved', 'Closed'].includes(c.status)));
+      setCompleted(list.filter((c) => ['Resolution Submitted', 'Resolved', 'Closed'].includes(c.status)));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load completed work.');
     } finally {

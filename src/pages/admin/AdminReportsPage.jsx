@@ -41,7 +41,7 @@ export function AdminReportsPage() {
     const pending = complaints.filter((c) => !['Resolved', 'Closed', 'Rejected'].includes(c.status));
     const overdue = pending.filter((c) => isComplaintOverdue(c));
 
-    const resolvedWithDuration = complaints.filter((c) => c.resolved_at);
+    const resolvedWithDuration = complaints.filter((c) => ['Resolved', 'Closed'].includes(c.status) && c.resolved_at);
     const avgResolutionHours =
       resolvedWithDuration.length > 0
         ? (
@@ -53,12 +53,13 @@ export function AdminReportsPage() {
     const deptRows = departments.map((d) => {
       const items = complaints.filter((c) => c.department_id === d.id);
       const resolved = items.filter((c) => ['Resolved', 'Closed'].includes(c.status));
-      const deptFb = feedback.filter((f) => f.department_id === d.id);
+      const deptFb = feedback.filter((f) => f.department_id === d.id && typeof f.rating === 'number');
       const avgFb = deptFb.length > 0 ? (deptFb.reduce((sum, f) => sum + f.rating, 0) / deptFb.length).toFixed(1) : 'N/A';
       return { name: d.name, total: items.length, resolved: resolved.length, pending: items.length - resolved.length, avgRating: avgFb };
     });
 
-    const avgFeedback = feedback.length > 0 ? (feedback.reduce((sum, f) => sum + f.rating, 0) / feedback.length).toFixed(2) : '0';
+    const ratedFeedback = feedback.filter((f) => typeof f.rating === 'number');
+    const avgFeedback = ratedFeedback.length > 0 ? (ratedFeedback.reduce((sum, f) => sum + f.rating, 0) / ratedFeedback.length).toFixed(2) : '0';
     return { daily, weekly, monthly, pending, overdue, avgResolutionHours, deptRows, avgFeedback };
   }, [complaints, departments, feedback]);
 

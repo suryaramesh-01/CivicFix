@@ -46,7 +46,12 @@ export function MyComplaintsPage() {
       if (statusFilter !== 'ALL' && c.status !== statusFilter) return false;
       if (categoryFilter !== 'ALL' && c.category !== categoryFilter) return false;
       if (priorityFilter !== 'ALL' && c.priority !== priorityFilter) return false;
-      if (q && !c.complaint_code.toLowerCase().includes(q) && !c.title.toLowerCase().includes(q) && !c.location_name.toLowerCase().includes(q)) {
+      if (
+        q &&
+        !c.complaint_code.toLowerCase().includes(q) &&
+        !c.title.toLowerCase().includes(q) &&
+        !c.location_name.toLowerCase().includes(q)
+      ) {
         return false;
       }
       return true;
@@ -64,18 +69,47 @@ export function MyComplaintsPage() {
       <div className="cf-page-head">
         <div>
           <h1 className="cf-page-title">My Complaints</h1>
-          <p className="cf-muted">Search, filter, and inspect every issue you have submitted.</p>
+          <p className="cf-muted">Persistent record of every issue you have submitted, loaded live from MongoDB.</p>
         </div>
         <Link to="/citizen/report">
           <Button variant="teal"><FilePlus2 size={16} />New Complaint</Button>
         </Link>
       </div>
 
+      {/* Quick status filter tabs */}
+      <div className="cf-flex" style={{ flexWrap: 'wrap', gap: 6 }}>
+        <Button
+          size="sm"
+          variant={statusFilter === 'ALL' ? 'teal' : 'outline'}
+          onClick={() => { setStatusFilter('ALL'); setPage(1); }}
+        >
+          All ({complaints.length})
+        </Button>
+        {COMPLAINT_STATUSES.map((st) => {
+          const count = complaints.filter((c) => c.status === st).length;
+          return (
+            <Button
+              key={st}
+              size="sm"
+              variant={statusFilter === st ? 'teal' : 'outline'}
+              onClick={() => { setStatusFilter(st); setPage(1); }}
+            >
+              {st} ({count})
+            </Button>
+          );
+        })}
+      </div>
+
       <Card>
         <CardContent className="cf-grid-4">
           <div className="cf-input-icon-wrap">
             <Search size={15} className="cf-input-icon" />
-            <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search ID, title, or area..." className="cf-input-with-icon" />
+            <Input
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              placeholder="Search Complaint ID (e.g. CF-2026-00001)..."
+              className="cf-input-with-icon"
+            />
           </div>
           <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
             <option value="ALL">All Statuses</option>
@@ -101,36 +135,52 @@ export function MyComplaintsPage() {
               <thead>
                 <tr>
                   <th>Complaint ID</th>
-                  <th>Issue</th>
+                  <th>Title & Location</th>
                   <th>Category</th>
-                  <th>Priority</th>
+                  <th>Department / Staff</th>
                   <th>Status</th>
                   <th>Submitted</th>
+                  <th>Last Updated</th>
+                  <th>Completion Date</th>
                   <th style={{ textAlign: 'right' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
-                {paginated.map((c) => (
-                  <tr key={c.id}>
-                    <td style={{ fontWeight: 700, color: 'var(--cf-teal)' }}>{c.complaint_code}</td>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{c.title}</div>
-                      <div style={{ fontSize: 12, color: 'var(--cf-text-muted)' }}>{c.location_name}</div>
-                    </td>
-                    <td>{c.category}</td>
-                    <td><PriorityBadge priority={c.priority} /></td>
-                    <td>
-                      <div className="cf-flex" style={{ gap: 6 }}>
-                        <StatusBadge status={c.status} />
-                        <OverdueBadge complaint={c} />
-                      </div>
-                    </td>
-                    <td style={{ fontSize: 12, color: 'var(--cf-text-muted)' }}>{formatDateTime(c.created_at)}</td>
-                    <td style={{ textAlign: 'right' }}>
-                      <Link to={`/citizen/complaints/${c.id}`}><Button size="sm" variant="outline">View</Button></Link>
-                    </td>
-                  </tr>
-                ))}
+                {paginated.map((c) => {
+                  const completionDate = ['Resolved', 'Closed'].includes(c.status) ? (c.closed_at || c.resolved_at) : null;
+                  return (
+                    <tr key={c.id}>
+                      <td style={{ fontWeight: 700, color: 'var(--cf-teal)', whiteSpace: 'nowrap' }}>{c.complaint_code}</td>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{c.title}</div>
+                        <div style={{ fontSize: 12, color: 'var(--cf-text-muted)' }}>
+                          {c.location_name} • <PriorityBadge priority={c.priority} />
+                        </div>
+                      </td>
+                      <td>{c.category}</td>
+                      <td style={{ fontSize: 12 }}>
+                        <div style={{ fontWeight: 600 }}>{c.department?.name || 'Pending Assignment'}</div>
+                        <div style={{ color: 'var(--cf-text-muted)' }}>{c.assigned_staff?.full_name || 'Not assigned'}</div>
+                      </td>
+                      <td>
+                        <div className="cf-flex" style={{ gap: 6 }}>
+                          <StatusBadge status={c.status} />
+                          <OverdueBadge complaint={c} />
+                        </div>
+                      </td>
+                      <td style={{ fontSize: 12, color: 'var(--cf-text-muted)' }}>{formatDateTime(c.created_at)}</td>
+                      <td style={{ fontSize: 12, color: 'var(--cf-text-muted)' }}>{formatDateTime(c.updated_at)}</td>
+                      <td style={{ fontSize: 12, color: 'var(--cf-text-muted)' }}>
+                        {completionDate ? formatDateTime(completionDate) : '—'}
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <Link to={`/citizen/complaints/${c.id}`}>
+                          <Button size="sm" variant="outline">View Details</Button>
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

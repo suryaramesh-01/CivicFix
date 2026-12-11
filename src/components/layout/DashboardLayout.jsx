@@ -146,8 +146,8 @@ export function DashboardLayout() {
             <ShieldCheck size={18} />
           </div>
           <div>
-            <div style={{ fontWeight: 800, color: '#fff', lineHeight: 1 }}>CivicFix</div>
-            <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: '#5eead4', marginTop: 3 }}>
+            <div style={{ fontWeight: 700, fontFamily: 'var(--cf-serif)', color: '#fff', lineHeight: 1 }}>CivicFix</div>
+            <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#e09f7d', marginTop: 4 }}>
               {role} portal
             </div>
           </div>
@@ -296,7 +296,7 @@ export function DashboardLayout() {
                           key={n.id}
                           type="button"
                           onClick={() => handleOpenNotification(n)}
-                          style={{ width: '100%', textAlign: 'left', padding: '10px 14px', border: 'none', borderBottom: '1px solid var(--cf-border)', background: !n.is_read ? '#f0fdfa' : 'transparent', cursor: 'pointer' }}
+                          style={{ width: '100%', textAlign: 'left', padding: '10px 14px', border: 'none', borderBottom: '1px solid var(--cf-border)', background: !n.is_read ? 'var(--cf-surface-soft)' : 'transparent', cursor: 'pointer' }}
                         >
                           <div style={{ fontSize: 12, fontWeight: 700 }}>{n.title}</div>
                           <div style={{ fontSize: 12, color: 'var(--cf-text-muted)', marginTop: 2 }}>{n.message}</div>
@@ -310,7 +310,7 @@ export function DashboardLayout() {
             </div>
 
             <div className="cf-flex" style={{ paddingLeft: 8, borderLeft: '1px solid var(--cf-border)' }}>
-              <div style={{ width: 32, height: 32, borderRadius: 999, background: 'var(--cf-navy)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
+              <div style={{ width: 32, height: 32, borderRadius: 4, background: 'var(--cf-navy)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
                 {profile?.full_name?.slice(0, 2).toUpperCase() || 'CF'}
               </div>
               <div style={{ lineHeight: 1.2 }}>

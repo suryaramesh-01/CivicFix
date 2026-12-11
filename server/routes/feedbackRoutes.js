@@ -1,5 +1,5 @@
 import express from 'express';
-import { Complaint, ComplaintStatusHistory, Feedback, Notification, User } from '../models/index.js';
+import { Complaint, ComplaintStatusHistory, Feedback, User } from '../models/index.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { pushNotification } from './notificationRoutes.js';
 
@@ -61,7 +61,7 @@ router.post('/', requireAuth, async (req, res) => {
   try {
     const {
       complaint_id,
-      rating,
+      rating = null,
       is_issue_solved,
       comments = null,
       reopen_requested = false,
@@ -77,16 +77,22 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Feedback can only be submitted once a complaint is Resolved or Closed.' });
     }
 
+    const solved = Boolean(is_issue_solved);
+    const numRating = rating !== null && rating !== undefined ? Number(rating) : null;
+    if (solved && (!Number.isFinite(numRating) || numRating < 1 || numRating > 5)) {
+      return res.status(400).json({ error: 'A 1-5 star rating is required when confirming an issue as solved.' });
+    }
+
     const fb = await Feedback.findOneAndUpdate(
       { complaint_id: complaint._id },
       {
         complaint_id: complaint._id,
         citizen_id: req.user._id,
         department_id: complaint.department_id || null,
-        rating: Number(rating),
-        is_issue_solved: Boolean(is_issue_solved),
+        rating: numRating,
+        is_issue_solved: solved,
         comments: comments?.trim() || null,
-        reopen_requested: Boolean(reopen_requested),
+        reopen_requested: Boolean(reopen_requested || !solved),
         reopen_reason: reopen_reason?.trim() || null,
         feedback_image_path: feedback_image_path || undefined,
         admin_reviewed: false,
@@ -94,20 +100,65 @@ router.post('/', requireAuth, async (req, res) => {
       { upsert: true, new: true },
     );
 
-    if (!is_issue_solved && reopen_requested) {
-      const oldStatus = complaint.status;
-      const reason = reopen_reason?.trim() || comments?.trim() || 'Citizen indicated issue is not resolved.';
-      complaint.status = 'Under Review';
-      complaint.reopen_count = (complaint.reopen_count || 0) + 1;
-      complaint.reopen_reason = reason;
+    const now = new Date();
+    const oldStatus = complaint.status;
+
+    if (solved && complaint.status === 'Resolved') {
+      complaint.status = 'Closed';
+      complaint.closed_at = now;
+      complaint.citizen_confirmation = {
+        solved: true,
+        rating: numRating,
+        comments: comments?.trim() || null,
+        reason: null,
+        evidence_url: feedback_image_path || null,
+        confirmed_at: now,
+      };
       await complaint.save();
 
       await ComplaintStatusHistory.create({
         complaint_id: complaint._id,
         previous_status: oldStatus,
-        new_status: 'Under Review',
+        new_status: 'Closed',
+        stage_label: 'Citizen Confirmation',
+        updated_by: req.user._id,
+        remarks: `Citizen confirmed issue solved (${numRating}/5★). ${comments?.trim() || ''}`.trim(),
+      });
+      await ComplaintStatusHistory.create({
+        complaint_id: complaint._id,
+        previous_status: 'Closed',
+        new_status: 'Closed',
+        stage_label: 'Complaint Closed',
+        updated_by: req.user._id,
+        remarks: 'Complaint closed after citizen confirmation.',
+      });
+    } else if (!solved && (reopen_requested || !solved)) {
+      const reason = reopen_reason?.trim() || comments?.trim() || 'Citizen indicated issue is not resolved.';
+      complaint.status = 'Reopened';
+      complaint.reopen_count = (complaint.reopen_count || 0) + 1;
+      complaint.reopen_reason = reason;
+      complaint.reopened_at = now;
+      complaint.citizen_confirmation = {
+        solved: false,
+        rating: numRating,
+        comments: comments?.trim() || null,
+        reason,
+        evidence_url: feedback_image_path || null,
+        confirmed_at: now,
+      };
+      await complaint.save();
+
+      await ComplaintStatusHistory.create({
+        complaint_id: complaint._id,
+        previous_status: oldStatus,
+        new_status: 'Reopened',
+        stage_label: 'Complaint Reopened',
         updated_by: req.user._id,
         remarks: reason,
+        progress_image_paths: feedback_image_path ? [feedback_image_path] : [],
+        evidence_urls: feedback_image_path
+          ? [{ url: feedback_image_path, file_type: 'image', media_stage: 'feedback', caption: 'Citizen reopen evidence' }]
+          : [],
       });
 
       const admins = await User.find({ role: 'admin', is_active: true }, '_id');
@@ -121,9 +172,19 @@ router.post('/', requireAuth, async (req, res) => {
           type: 'reopened',
         });
       }
+      if (complaint.assigned_staff_id) {
+        await pushNotification({
+          user_id: complaint.assigned_staff_id,
+          complaint_id: complaint._id,
+          complaint_code: complaint.complaint_code,
+          title: `Assigned Issue Reopened: ${complaint.complaint_code}`,
+          message: reason,
+          type: 'reopened',
+        });
+      }
     }
 
-    return res.status(201).json({ feedback: fb.toJSON() });
+    return res.status(201).json({ feedback: fb.toJSON(), complaintStatus: complaint.status });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }

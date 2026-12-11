@@ -147,4 +147,61 @@ router.get('/users/:id/complaints', requireAuth, requireRole('admin'), async (re
   }
 });
 
+// Live MongoDB Analytics Summary
+router.get('/analytics', requireAuth, requireRole('admin'), async (req, res) => {
+  try {
+    const { start, end } = req.query;
+    const filter = {};
+    if (start || end) {
+      filter.created_at = {};
+      if (start) filter.created_at.$gte = new Date(String(start));
+      if (end) filter.created_at.$lte = new Date(String(end));
+    }
+
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const [complaints, allComplaints, citizenCount, departments] = await Promise.all([
+      Complaint.find(filter).lean(),
+      Complaint.find({}, 'status created_at resolved_at reopen_count').lean(),
+      User.countDocuments({ role: 'citizen' }),
+      Department.find({}).lean(),
+    ]);
+
+    const total = complaints.length;
+    const submittedToday = allComplaints.filter((c) => new Date(c.created_at) >= todayStart).length;
+    const underReview = complaints.filter((c) => c.status === 'Under Review').length;
+    const assigned = complaints.filter((c) => c.status === 'Assigned').length;
+    const ongoing = complaints.filter((c) => c.status === 'Ongoing').length;
+    const pendingVerification = complaints.filter((c) => c.status === 'Resolution Submitted').length;
+    const resolved = complaints.filter((c) => c.status === 'Resolved').length;
+    const closed = complaints.filter((c) => c.status === 'Closed').length;
+    const reopened = complaints.filter((c) => c.status === 'Reopened').length;
+    const rejected = complaints.filter((c) => c.status === 'Rejected').length;
+    const completedCount = resolved + closed;
+    const resolutionRate = total > 0 ? Number(((completedCount / total) * 100).toFixed(1)) : 0;
+
+    return res.json({
+      summary: {
+        citizenCount,
+        total,
+        submittedToday,
+        underReview,
+        assigned,
+        ongoing,
+        pendingVerification,
+        resolved,
+        closed,
+        reopened,
+        rejected,
+        completedCount,
+        resolutionRate,
+      },
+      departmentsCount: departments.length,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 export default router;

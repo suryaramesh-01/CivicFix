@@ -17,11 +17,11 @@ export function AdminSettingsPage() {
         <div className="cf-grid-3">
           <Card>
             <CardHeader style={{ flexDirection: 'column' }}>
-              <CardTitle className="cf-flex"><Database size={16} color="#0d9488" />MongoDB & GridFS</CardTitle>
+              <CardTitle className="cf-flex"><Database size={16} color="var(--cf-accent)" />MongoDB &amp; GridFS</CardTitle>
               <CardDescription>{health ? `Connected (${health.mode})` : 'Checking server...'}</CardDescription>
             </CardHeader>
             <CardContent>
-              <span className="cf-flex" style={{ fontSize: 12, fontWeight: 700, color: '#059669' }}>
+              <span className="cf-flex" style={{ fontSize: 12, fontWeight: 700, color: 'var(--cf-emerald)' }}>
                 <CheckCircle2 size={14} />{health?.ok ? 'Active' : 'Pending'}
               </span>
             </CardContent>
@@ -29,7 +29,7 @@ export function AdminSettingsPage() {
 
           <Card>
             <CardHeader style={{ flexDirection: 'column' }}>
-              <CardTitle className="cf-flex"><Mail size={16} color="#0d9488" />Resend Email Service</CardTitle>
+              <CardTitle className="cf-flex"><Mail size={16} color="var(--cf-accent)" />Resend Email Service</CardTitle>
               <CardDescription>{health?.emailConfigured ? 'Configured & Ready' : 'Optional: set RESEND_API_KEY in server/.env'}</CardDescription>
             </CardHeader>
             <CardContent style={{ fontSize: 12, color: 'var(--cf-text-muted)' }}>
@@ -39,7 +39,7 @@ export function AdminSettingsPage() {
 
           <Card>
             <CardHeader style={{ flexDirection: 'column' }}>
-              <CardTitle className="cf-flex"><Sparkles size={16} color="#0d9488" />AI & Translation</CardTitle>
+              <CardTitle className="cf-flex"><Sparkles size={16} color="var(--cf-accent)" />AI &amp; Translation</CardTitle>
               <CardDescription>{health?.aiConfigured ? 'Gemini Connected' : 'Rule-based triage active'}</CardDescription>
             </CardHeader>
             <CardContent style={{ fontSize: 12, color: 'var(--cf-text-muted)' }}>

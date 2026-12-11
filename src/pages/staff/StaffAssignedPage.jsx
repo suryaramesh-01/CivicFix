@@ -62,8 +62,10 @@ export function StaffAssignedPage() {
             <option value="ALL">All Assigned Statuses</option>
             <option value="Assigned">Assigned</option>
             <option value="Ongoing">Ongoing</option>
+            <option value="Resolution Submitted">Resolution Submitted</option>
             <option value="Resolved">Resolved</option>
             <option value="Closed">Closed</option>
+            <option value="Reopened">Reopened</option>
           </Select>
         </CardContent>
       </Card>

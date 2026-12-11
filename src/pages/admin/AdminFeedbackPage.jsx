@@ -35,12 +35,13 @@ export function AdminFeedbackPage() {
 
   const summary = useMemo(() => {
     const total = feedback.length;
-    const avg = total > 0 ? Number((feedback.reduce((s, f) => s + f.rating, 0) / total).toFixed(2)) : 0;
-    const positive = feedback.filter((f) => f.rating >= 4 && f.is_issue_solved).length;
-    const negative = feedback.filter((f) => f.rating <= 2 || !f.is_issue_solved).length;
+    const rated = feedback.filter((f) => typeof f.rating === 'number');
+    const avg = rated.length > 0 ? Number((rated.reduce((s, f) => s + f.rating, 0) / rated.length).toFixed(2)) : 0;
+    const positive = feedback.filter((f) => (f.rating ?? 0) >= 4 && f.is_issue_solved).length;
+    const negative = feedback.filter((f) => !f.is_issue_solved || (typeof f.rating === 'number' && f.rating <= 2)).length;
 
     const deptChart = departments.map((d) => {
-      const items = feedback.filter((f) => f.department_id === d.id);
+      const items = feedback.filter((f) => f.department_id === d.id && typeof f.rating === 'number');
       const deptAvg = items.length > 0 ? Number((items.reduce((s, f) => s + f.rating, 0) / items.length).toFixed(2)) : 0;
       return { department: d.name.replace(' Department', ''), avgRating: deptAvg };
     });
@@ -83,7 +84,7 @@ export function AdminFeedbackPage() {
               <XAxis dataKey="department" tick={{ fontSize: 11 }} />
               <YAxis domain={[0, 5]} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="avgRating" name="Avg Rating (out of 5)" fill="#0d9488" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="avgRating" name="Avg Rating (out of 5)" fill="#1d3557" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
@@ -102,7 +103,9 @@ export function AdminFeedbackPage() {
                   <Badge variant={f.is_issue_solved ? 'teal' : 'danger'}>{f.is_issue_solved ? 'Confirmed Solved' : 'Marked Unresolved'}</Badge>
                   {f.admin_reviewed && <Badge variant="default">Reviewed</Badge>}
                 </div>
-                <p style={{ margin: '6px 0', color: '#f59e0b' }}>{'★'.repeat(f.rating)}{'☆'.repeat(5 - f.rating)}</p>
+                {typeof f.rating === 'number' && (
+                  <p style={{ margin: '6px 0', color: '#f59e0b' }}>{'★'.repeat(f.rating)}{'☆'.repeat(5 - f.rating)}</p>
+                )}
                 {f.comments && <p style={{ margin: '4px 0', fontSize: 14 }}>{f.comments}</p>}
                 <p className="cf-muted" style={{ fontSize: 12 }}>
                   By {f.citizen?.full_name} • {f.department?.name || 'Unassigned'} • {formatDateTime(f.created_at)}

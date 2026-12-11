@@ -1,52 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" fill="none">
-  <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="640" y2="460" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0F2942" />
-      <stop offset="100%" stop-color="#134E4A" />
-    </linearGradient>
-    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
-      <stop offset="100%" stop-color="#F8FAFC" stop-opacity="0.96" />
-    </linearGradient>
-  </defs>
-  <rect width="640" height="460" rx="24" fill="url(#bgGrad)" />
-  <circle cx="560" cy="70" r="95" fill="#14B8A6" fill-opacity="0.16" />
-  <circle cx="80" cy="400" r="110" fill="#38BDF8" fill-opacity="0.1" />
+  <rect width="640" height="460" rx="6" fill="#1D3557" />
+  <rect x="0" y="0" width="640" height="10" fill="#B44323" />
   <!-- City skyline silhouette -->
-  <path d="M30 390V285H72V250H116V390H136V230H194V390H216V265H270V390H295V205H360V390H386V245H444V390H468V220H530V390H552V275H610V390H30Z" fill="#FFFFFF" fill-opacity="0.08" />
-  <!-- Street & Grid -->
-  <rect x="24" y="388" width="592" height="10" rx="5" fill="#14B8A6" fill-opacity="0.45" />
-  <!-- Main Dashboard Preview Card -->
-  <rect x="64" y="54" width="360" height="252" rx="16" fill="url(#cardGrad)" />
-  <rect x="84" y="76" width="128" height="12" rx="6" fill="#0F2942" />
-  <rect x="84" y="96" width="190" height="8" rx="4" fill="#94A3B8" />
-  <rect x="318" y="74" width="84" height="26" rx="13" fill="#CCFBF1" />
-  <text x="360" y="91" text-anchor="middle" fill="#0F766E" font-family="system-ui, sans-serif" font-size="11" font-weight="700">RESOLVED</text>
-  <!-- Mini KPI blocks -->
-  <rect x="84" y="124" width="96" height="60" rx="10" fill="#F1F5F9" />
-  <rect x="96" y="138" width="44" height="8" rx="4" fill="#64748B" />
-  <rect x="96" y="156" width="60" height="14" rx="4" fill="#0F2942" />
-  <rect x="194" y="124" width="96" height="60" rx="10" fill="#F0FDFA" stroke="#99F6E4" />
-  <rect x="206" y="138" width="48" height="8" rx="4" fill="#0D9488" />
-  <rect x="206" y="156" width="56" height="14" rx="4" fill="#0F766E" />
-  <rect x="304" y="124" width="98" height="60" rx="10" fill="#F1F5F9" />
-  <rect x="316" y="138" width="52" height="8" rx="4" fill="#64748B" />
-  <rect x="316" y="156" width="64" height="14" rx="4" fill="#0F2942" />
-  <!-- Timeline bars -->
-  <rect x="84" y="204" width="318" height="80" rx="10" fill="#F8FAFC" stroke="#E2E8F0" />
-  <circle cx="112" cy="244" r="10" fill="#0D9488" />
-  <line x1="122" y1="244" x2="188" y2="244" stroke="#0D9488" stroke-width="3" />
-  <circle cx="198" cy="244" r="10" fill="#0D9488" />
-  <line x1="208" y1="244" x2="274" y2="244" stroke="#0D9488" stroke-width="3" />
-  <circle cx="284" cy="244" r="10" fill="#0D9488" />
-  <line x1="294" y1="244" x2="360" y2="244" stroke="#CBD5E1" stroke-width="3" />
-  <circle cx="370" cy="244" r="10" fill="#0F2942" />
-  <!-- Floating Map Pin Card -->
-  <rect x="394" y="150" width="188" height="186" rx="16" fill="#FFFFFF" />
-  <rect x="410" y="166" width="156" height="102" rx="10" fill="#E0F2FE" />
-  <path d="M410 218L470 198L515 232L566 206" stroke="#93C5FD" stroke-width="4" stroke-linecap="round" />
-  <path d="M488 184C477.5 184 469 192.5 469 203C469 217 488 236 488 236C488 236 507 217 507 203C507 192.5 498.5 184 488 184Z" fill="#0D9488" />
-  <circle cx="488" cy="203" r="6" fill="#FFFFFF" />
-  <rect x="410" y="282" width="110" height="10" rx="5" fill="#0F2942" />
-  <rect x="410" y="300" width="146" height="8" rx="4" fill="#94A3B8" />
+  <path d="M30 400V295H72V260H116V400H136V240H194V400H216V275H270V400H295V215H360V400H386V255H444V400H468V230H530V400H552V285H610V400H30Z" fill="#FFFFFF" fill-opacity="0.08" />
+  <rect x="24" y="398" width="592" height="4" fill="#E09F7D" fill-opacity="0.65" />
+  <!-- Main Civic Dispatch Ledger Card -->
+  <rect x="52" y="48" width="376" height="272" rx="6" fill="#FFFFFF" stroke="#D5CFC4" stroke-width="1.5" />
+  <rect x="52" y="48" width="376" height="36" rx="4" fill="#ECE8DF" />
+  <rect x="72" y="61" width="120" height="10" rx="2" fill="#1D3557" />
+  <rect x="330" y="57" width="82" height="18" rx="2" fill="#E6F4EC" stroke="#A7D7BE" />
+  <text x="371" y="70" text-anchor="middle" fill="#216E4E" font-family="Georgia, serif" font-size="10" font-weight="700">VERIFIED</text>
+  <rect x="72" y="102" width="220" height="10" rx="2" fill="#1A1D21" />
+  <rect x="72" y="120" width="290" height="7" rx="2" fill="#8B929B" />
+  <!-- Three KPI cells -->
+  <rect x="72" y="144" width="102" height="58" rx="4" fill="#F4F1EA" stroke="#D5CFC4" />
+  <rect x="84" y="156" width="54" height="7" rx="2" fill="#555C66" />
+  <rect x="84" y="174" width="64" height="14" rx="2" fill="#1D3557" />
+  <rect x="188" y="144" width="102" height="58" rx="4" fill="#FBF3F0" stroke="#E4B8A9" />
+  <rect x="200" y="156" width="56" height="7" rx="2" fill="#B44323" />
+  <rect x="200" y="174" width="58" height="14" rx="2" fill="#93341A" />
+  <rect x="304" y="144" width="104" height="58" rx="4" fill="#F4F1EA" stroke="#D5CFC4" />
+  <rect x="316" y="156" width="52" height="7" rx="2" fill="#555C66" />
+  <rect x="316" y="174" width="68" height="14" rx="2" fill="#216E4E" />
+  <!-- Horizontal stage ledger -->
+  <rect x="72" y="218" width="336" height="80" rx="4" fill="#F9F7F3" stroke="#D5CFC4" />
+  <rect x="96" y="248" width="16" height="16" rx="2" fill="#216E4E" />
+  <line x1="112" y1="256" x2="180" y2="256" stroke="#216E4E" stroke-width="2.5" />
+  <rect x="180" y="248" width="16" height="16" rx="2" fill="#216E4E" />
+  <line x1="196" y1="256" x2="264" y2="256" stroke="#B44323" stroke-width="2.5" />
+  <rect x="264" y="248" width="16" height="16" rx="2" fill="#B44323" />
+  <line x1="280" y1="256" x2="348" y2="256" stroke="#D5CFC4" stroke-width="2.5" />
+  <rect x="348" y="248" width="16" height="16" rx="2" fill="#1D3557" />
+  <!-- Right Site Map Card -->
+  <rect x="402" y="154" width="190" height="192" rx="6" fill="#FFFFFF" stroke="#D5CFC4" stroke-width="1.5" />
+  <rect x="416" y="168" width="162" height="106" rx="3" fill="#EAE6DC" stroke="#D5CFC4" />
+  <path d="M416 222L474 202L520 236L578 210" stroke="#1D3557" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" />
+  <path d="M497 186C486.5 186 478 194.5 478 205C478 219 497 238 497 238C497 238 516 219 516 205C516 194.5 507.5 186 497 186Z" fill="#B44323" />
+  <circle cx="497" cy="205" r="6" fill="#FFFFFF" />
+  <rect x="416" y="288" width="114" height="10" rx="2" fill="#1D3557" />
+  <rect x="416" y="306" width="148" height="8" rx="2" fill="#7D8590" />
 </svg>

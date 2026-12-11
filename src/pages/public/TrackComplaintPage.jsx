@@ -104,7 +104,7 @@ export function TrackComplaintPage() {
           {result.latitude && result.longitude && (
             <Card>
               <CardHeader>
-                <CardTitle className="cf-flex"><ShieldCheck size={16} color="#0d9488" />Approximate Locality Map</CardTitle>
+                <CardTitle className="cf-flex"><ShieldCheck size={16} color="var(--cf-accent)" />Approximate Locality Map</CardTitle>
               </CardHeader>
               <CardContent>
                 <LeafletMap
@@ -121,7 +121,7 @@ export function TrackComplaintPage() {
           <Card>
             <CardHeader><CardTitle>Resolution Timeline</CardTitle></CardHeader>
             <CardContent>
-              <StatusTimeline currentStatus={result.status} history={result.history || []} />
+              <StatusTimeline currentStatus={result.status} history={result.history || []} anonymizeActors />
             </CardContent>
           </Card>
         </div>

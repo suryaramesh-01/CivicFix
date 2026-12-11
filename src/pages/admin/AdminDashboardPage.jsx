@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
+  Ban,
   CheckCircle2,
   ClipboardList,
   Clock,
   Eye,
   PlusCircle,
   RotateCcw,
+  ShieldCheck,
+  UserCheck,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -30,12 +33,12 @@ import { COMPLAINT_CATEGORIES, COMPLAINT_STATUSES } from '@/lib/constants';
 import { fetchAllProfiles, fetchDepartments } from '@/services/admin';
 import { fetchComplaints } from '@/services/complaints';
 import { formatDateTime, isComplaintOverdue } from '@/lib/utils';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Select } from '@/components/ui/primitives';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Select } from '@/components/ui/primitives';
 import { ErrorBanner, LoadingState, StatCard } from '@/components/common/StateBlocks';
 import { LeafletMap } from '@/components/common/LeafletMap';
 import { OverdueBadge, PriorityBadge } from '@/components/common/StatusBadge';
 
-const CHART_COLORS = ['#0f2942', '#0d9488', '#0284c7', '#6366f1', '#f59e0b', '#10b981', '#22c55e', '#dc2626'];
+const CHART_COLORS = ['#1d3557', '#b44323', '#216e4e', '#9a6700', '#4a6fa5', '#7c4d3a', '#3d6b5e', '#6d597a', '#a4262c', '#555c66'];
 
 function getStartDate(preset, customStart) {
   const now = new Date();
@@ -55,6 +58,7 @@ export function AdminDashboardPage() {
   const [error, setError] = useState(null);
 
   const [preset, setPreset] = useState('30d');
+  const [timeframeFilter, setTimeframeFilter] = useState('all');
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
 
@@ -93,15 +97,36 @@ export function AdminDashboardPage() {
   const metrics = useMemo(() => {
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
+
     const total = filtered.length;
-    const newToday = complaints.filter((c) => new Date(c.created_at) >= todayStart).length;
-    const pending = filtered.filter((c) => ['Submitted', 'Approved', 'Assigned'].includes(c.status)).length;
+    const submittedToday = complaints.filter((c) => new Date(c.created_at) >= todayStart).length;
     const underReview = filtered.filter((c) => c.status === 'Under Review').length;
+    const assigned = filtered.filter((c) => c.status === 'Assigned').length;
     const ongoing = filtered.filter((c) => c.status === 'Ongoing').length;
-    const resolved = filtered.filter((c) => ['Resolved', 'Closed'].includes(c.status)).length;
-    const reopened = filtered.filter((c) => c.reopen_count > 0).length;
-    const resolutionRate = total > 0 ? Number(((resolved / total) * 100).toFixed(1)) : 0;
-    return { total, newToday, pending, underReview, ongoing, resolved, reopened, resolutionRate };
+    const pendingVerification = filtered.filter((c) => c.status === 'Resolution Submitted').length;
+    const resolved = filtered.filter((c) => c.status === 'Resolved').length;
+    const closed = filtered.filter((c) => c.status === 'Closed').length;
+    const reopened = filtered.filter((c) => c.status === 'Reopened').length;
+    const rejected = filtered.filter((c) => c.status === 'Rejected').length;
+
+    // Never count unresolved, reopened, or rejected complaints as completed
+    const completedTotal = resolved + closed;
+    const resolutionRate = total > 0 ? Number(((completedTotal / total) * 100).toFixed(1)) : 0;
+
+    return {
+      total,
+      submittedToday,
+      underReview,
+      assigned,
+      ongoing,
+      pendingVerification,
+      resolved,
+      closed,
+      reopened,
+      rejected,
+      completedTotal,
+      resolutionRate,
+    };
   }, [filtered, complaints]);
 
   const dailyData = useMemo(() => {
@@ -111,7 +136,9 @@ export function AdminDashboardPage() {
       const entry = map.get(day) || { day, submitted: 0, resolved: 0 };
       entry.submitted += 1;
       map.set(day, entry);
-      if (c.resolved_at) {
+
+      // Only count complaints that are actually Resolved or Closed (never unresolved/reopened)
+      if (['Resolved', 'Closed'].includes(c.status) && c.resolved_at) {
         const rDay = c.resolved_at.slice(0, 10);
         const rEntry = map.get(rDay) || { day: rDay, submitted: 0, resolved: 0 };
         rEntry.resolved += 1;
@@ -134,7 +161,7 @@ export function AdminDashboardPage() {
       const entry = map.get(w) || { week: w, submitted: 0, resolved: 0 };
       entry.submitted += 1;
       map.set(w, entry);
-      if (c.resolved_at) {
+      if (['Resolved', 'Closed'].includes(c.status) && c.resolved_at) {
         const rw = getWeekKey(c.resolved_at);
         const rEntry = map.get(rw) || { week: rw, submitted: 0, resolved: 0 };
         rEntry.resolved += 1;
@@ -199,11 +226,32 @@ export function AdminDashboardPage() {
           <p className="cf-muted">Live municipal analytics calculated directly from MongoDB records.</p>
         </div>
 
-        <div className="cf-flex">
+        <div className="cf-flex" style={{ flexWrap: 'wrap' }}>
+          <Button
+            size="sm"
+            variant={preset === '7d' && timeframeFilter === 'weekly' ? 'teal' : 'outline'}
+            onClick={() => { setPreset('7d'); setTimeframeFilter('weekly'); }}
+          >
+            Weekly View
+          </Button>
+          <Button
+            size="sm"
+            variant={preset === '30d' && timeframeFilter === 'monthly' ? 'teal' : 'outline'}
+            onClick={() => { setPreset('30d'); setTimeframeFilter('monthly'); }}
+          >
+            Monthly View
+          </Button>
+          <Button
+            size="sm"
+            variant={timeframeFilter === 'all' ? 'teal' : 'outline'}
+            onClick={() => setTimeframeFilter('all')}
+          >
+            All Charts
+          </Button>
           <Select aria-label="Date range filter" value={preset} onChange={(e) => setPreset(e.target.value)} style={{ width: 175 }}>
             <option value="today">Today</option>
-            <option value="7d">Last 7 Days</option>
-            <option value="30d">Last 30 Days</option>
+            <option value="7d">Last 7 Days (Weekly)</option>
+            <option value="30d">Last 30 Days (Monthly)</option>
             <option value="12m">Last 12 Months</option>
             <option value="custom">Custom Date Range</option>
           </Select>
@@ -217,21 +265,24 @@ export function AdminDashboardPage() {
       </div>
 
       <div className="cf-grid-4">
-        <StatCard title="Registered Citizens" value={citizenCount} icon={<Users size={20} />} accent="navy" />
-        <StatCard title="Total Complaints" value={metrics.total} subtitle="In selected period" icon={<ClipboardList size={20} />} accent="teal" />
-        <StatCard title="New Today" value={metrics.newToday} icon={<PlusCircle size={20} />} accent="teal" />
-        <StatCard title="Pending Complaints" value={metrics.pending} icon={<Clock size={20} />} accent="amber" />
+        <StatCard title="Total Complaints Submitted" value={metrics.total} subtitle={`${metrics.resolutionRate}% Resolution Rate`} icon={<ClipboardList size={20} />} accent="teal" />
+        <StatCard title="Complaints Submitted Today" value={metrics.submittedToday} icon={<PlusCircle size={20} />} accent="teal" />
         <StatCard title="Under Review" value={metrics.underReview} icon={<Eye size={20} />} accent="navy" />
-        <StatCard title="Ongoing Work" value={metrics.ongoing} icon={<Wrench size={20} />} accent="teal" />
-        <StatCard title="Resolved Complaints" value={metrics.resolved} subtitle={`${metrics.resolutionRate}% Resolution Rate`} icon={<CheckCircle2 size={20} />} accent="emerald" />
-        <StatCard title="Reopened Complaints" value={metrics.reopened} icon={<RotateCcw size={20} />} accent="rose" />
+        <StatCard title="Assigned" value={metrics.assigned} icon={<UserCheck size={20} />} accent="amber" />
+        <StatCard title="Ongoing" value={metrics.ongoing} icon={<Wrench size={20} />} accent="teal" />
+        <StatCard title="Pending Verification" value={metrics.pendingVerification} icon={<Clock size={20} />} accent="amber" />
+        <StatCard title="Resolved" value={metrics.resolved} subtitle="Awaiting citizen confirmation" icon={<CheckCircle2 size={20} />} accent="emerald" />
+        <StatCard title="Closed" value={metrics.closed} subtitle={`${metrics.completedTotal} total completed`} icon={<ShieldCheck size={20} />} accent="emerald" />
+        <StatCard title="Reopened" value={metrics.reopened} icon={<RotateCcw size={20} />} accent="rose" />
+        <StatCard title="Rejected" value={metrics.rejected} icon={<Ban size={20} />} accent="rose" />
+        <StatCard title="Registered Citizens" value={citizenCount} icon={<Users size={20} />} accent="navy" />
       </div>
 
       <div className="cf-grid-2">
         <Card>
           <CardHeader style={{ flexDirection: 'column' }}>
             <CardTitle>A. Daily Complaint Analytics</CardTitle>
-            <CardDescription>Submitted vs resolved complaints per day</CardDescription>
+            <CardDescription>Two separate daily series: Submitted vs Resolved</CardDescription>
           </CardHeader>
           <CardContent className="cf-chart-box">
             <ResponsiveContainer width="100%" height="100%">
@@ -241,53 +292,57 @@ export function AdminDashboardPage() {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="submitted" name="Submitted" fill="#0f2942" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="resolved" name="Resolved" fill="#0d9488" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="submitted" name="Submitted" fill="#1d3557" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="resolved" name="Resolved" fill="#216e4e" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader style={{ flexDirection: 'column' }}>
-            <CardTitle>B. Weekly Complaint Analytics</CardTitle>
-            <CardDescription>Weekly submitted vs resolved volume</CardDescription>
-          </CardHeader>
-          <CardContent className="cf-chart-box">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={weeklyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="week" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="submitted" name="Submitted" stroke="#0f2942" strokeWidth={2.5} />
-                <Line type="monotone" dataKey="resolved" name="Resolved" stroke="#0d9488" strokeWidth={2.5} />
-              </LineChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+        {(timeframeFilter === 'all' || timeframeFilter === 'weekly') && (
+          <Card>
+            <CardHeader style={{ flexDirection: 'column' }}>
+              <CardTitle>B. Weekly Complaint Analytics</CardTitle>
+              <CardDescription>Weekly submitted vs resolved volume</CardDescription>
+            </CardHeader>
+            <CardContent className="cf-chart-box">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={weeklyData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="week" tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Legend />
+                  <Line type="monotone" dataKey="submitted" name="Submitted" stroke="#1d3557" strokeWidth={2.5} />
+                  <Line type="monotone" dataKey="resolved" name="Resolved" stroke="#216e4e" strokeWidth={2.5} />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        )}
 
-        <Card>
-          <CardHeader style={{ flexDirection: 'column' }}>
-            <CardTitle>C. Monthly & G. Resolution Rate ({metrics.resolutionRate}%)</CardTitle>
-            <CardDescription>Monthly counts and percentage resolved</CardDescription>
-          </CardHeader>
-          <CardContent className="cf-chart-box">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={monthlyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="submitted" name="Submitted" fill="#0f2942" />
-                <Bar dataKey="resolved" name="Resolved" fill="#0d9488" />
-                <Bar dataKey="rate" name="Resolution Rate (%)" fill="#0284c7" />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+        {(timeframeFilter === 'all' || timeframeFilter === 'monthly') && (
+          <Card>
+            <CardHeader style={{ flexDirection: 'column' }}>
+              <CardTitle>C. Monthly & G. Resolution Rate ({metrics.resolutionRate}%)</CardTitle>
+              <CardDescription>Monthly counts and percentage resolved (excluding unresolved)</CardDescription>
+            </CardHeader>
+            <CardContent className="cf-chart-box">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={monthlyData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="submitted" name="Submitted" fill="#1d3557" />
+                  <Bar dataKey="resolved" name="Resolved" fill="#216e4e" />
+                  <Bar dataKey="rate" name="Resolution Rate (%)" fill="#b44323" />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader style={{ flexDirection: 'column' }}>
@@ -301,7 +356,7 @@ export function AdminDashboardPage() {
                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
                 <YAxis dataKey="category" type="category" width={105} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="count" name="Complaints" fill="#0d9488" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" name="Complaints" fill="#1d3557" radius={[0, 2, 2, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -338,9 +393,9 @@ export function AdminDashboardPage() {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="assigned" name="Assigned" fill="#0f2942" />
-                <Bar dataKey="completed" name="Completed" fill="#0d9488" />
-                <Bar dataKey="pending" name="Pending" fill="#f59e0b" />
+                <Bar dataKey="assigned" name="Assigned" fill="#1d3557" />
+                <Bar dataKey="completed" name="Completed" fill="#216e4e" />
+                <Bar dataKey="pending" name="Pending" fill="#9a6700" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

@@ -29,7 +29,7 @@ export function FaqPage() {
 export function HelpSupportPage() {
   return (
     <div className="cf-container cf-stack" style={{ maxWidth: 840, padding: '44px 20px' }}>
-      <div className="cf-flex"><HelpCircle size={26} color="#0d9488" /><h1 className="cf-h2">Help & Support</h1></div>
+      <div className="cf-flex"><HelpCircle size={26} color="var(--cf-accent)" /><h1 className="cf-h2">Help &amp; Support</h1></div>
       <Card>
         <CardContent className="cf-stack">
           <p className="cf-muted" style={{ margin: 0 }}>Quick troubleshooting tips for filing reports and using accessibility tools:</p>
@@ -51,7 +51,7 @@ export function HelpSupportPage() {
 export function PrivacyPage() {
   return (
     <div className="cf-container cf-stack" style={{ maxWidth: 840, padding: '44px 20px' }}>
-      <div className="cf-flex"><Shield size={24} color="#0d9488" /><h1 className="cf-h2">Privacy Policy</h1></div>
+      <div className="cf-flex"><Shield size={24} color="var(--cf-accent)" /><h1 className="cf-h2">Privacy Policy</h1></div>
       <Card>
         <CardContent className="cf-stack-sm" style={{ fontSize: 14 }}>
           <p>CivicFix collects only the information needed to investigate and resolve public infrastructure issues.</p>

@@ -39,8 +39,8 @@ export function CitizenDashboardPage() {
   if (error) return <ErrorBanner message={error} onRetry={loadData} />;
 
   const total = complaints.length;
-  const pending = complaints.filter((c) => ['Submitted', 'Under Review', 'Approved', 'Assigned'].includes(c.status)).length;
-  const ongoing = complaints.filter((c) => c.status === 'Ongoing').length;
+  const pending = complaints.filter((c) => ['Submitted', 'Under Review', 'Approved', 'Assigned', 'Reopened'].includes(c.status)).length;
+  const ongoing = complaints.filter((c) => ['Ongoing', 'Resolution Submitted'].includes(c.status)).length;
   const resolved = complaints.filter((c) => ['Resolved', 'Closed'].includes(c.status)).length;
 
   return (

@@ -34,6 +34,7 @@ export async function apiRequest(path, options = {}) {
   }
 
   const res = await fetch(path.startsWith('/api') ? path : `/api${path}`, {
+    cache: 'no-store',
     ...options,
     headers,
   });
